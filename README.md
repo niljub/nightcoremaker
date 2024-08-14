@@ -1,38 +1,43 @@
-# create-svelte
+# Nightcore Creator
 
-Everything you need to build a Svelte project, powered by [`create-svelte`](https://github.com/sveltejs/kit/tree/master/packages/create-svelte).
+## Overview
+Nightcore Creator is a simple web application built with Svelte, designed to allow users to adjust playback rate, pitch, and volume of audio files interactively. It provides features such as audio file loading, playing, pausing, and downloading the modified audio.
 
-## Creating a project
+## Prerequisites
+Before you begin, ensure you have [Node.js](https://nodejs.org/) installed on your machine.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Installation
 
-```bash
-# create a new project in the current directory
-npm create svelte@latest
+To set up the project locally, follow these steps:
 
-# create a new project in my-app
-npm create svelte@latest my-app
-```
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/niljub/nightcoremaker
+   cd nightcoremaker
+   ```
 
-## Developing
+2. Install the necessary dependencies:
+   ```bash
+   npm install
+   ```
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Running the Application
 
+To run the application in development mode, execute:
 ```bash
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
+This will start the local server, usually on [http://localhost:5174](http://localhost:5174), and you can open this URL in your browser to view the app.
 
-## Building
+## Features
 
-To create a production version of your app:
+- **Load Audio Files**: Users can load audio files from their local system.
+- **Playback Control**: Play or pause the loaded audio file.
+- **Adjust Playback Rate**: Increase or decrease the speed of the audio playback.
+- **Adjust Pitch**: Modify the pitch of the audio.
+- **Volume Control**: Adjust the volume level of the audio playback.
+- **Download**: Download the modified audio file.
 
-```bash
-npm run build
-```
+## Contributing
+Contributions to the Nightcore Creator are welcome! If you have suggestions or issues, please feel free to open an issue or create a pull request.
 
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
