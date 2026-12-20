@@ -1,6 +1,6 @@
 # Video maker
 
-Status: agreed 2026-12-20. **Parts 1 and 2 are done**: built, reviewed, committed to `main` and deployed to https://niljub.github.io/nightcoremaker/ (commits `8e3324e`, `c55f899`, `1500738`). **Part 3 is done and reviewed**, committed to `main` (`a582282`, `664b88c`) and **deployed** to https://niljub.github.io/nightcoremaker/. **Part 4 built, not yet reviewed**.
+Status: agreed 2026-12-20. **Parts 1 and 2 are done**: built, reviewed, committed to `main` and deployed to https://niljub.github.io/nightcoremaker/ (commits `8e3324e`, `c55f899`, `1500738`). **Part 3 is done and reviewed**, committed to `main` (`a582282`, `664b88c`) and **deployed** to https://niljub.github.io/nightcoremaker/. **Part 4 deployed**.
 
 Limit: MP4 export is held in memory and refused above an estimated 512 MiB, about 8:44 of output. The app can't trim, so a longer track needs a shorter file or a higher speed.
 
@@ -124,7 +124,7 @@ Then screenshots at desktop and phone width, and a short MP4 export checked with
 
 ## Part 4: site overhaul
 
-Status: Part 4 built, not yet reviewed. Requested by the owner 2026-12-21, who looked at https://de.nightcore.studio/ as inspiration. It should feel as concise as a real website, but not be a copy of it.
+Status: Part 4 deployed. Requested by the owner 2026-12-21, who looked at https://de.nightcore.studio/ as inspiration. It should feel as concise as a real website, but not be a copy of it.
 
 ### Decisions (owner, 2026-12-21)
 
