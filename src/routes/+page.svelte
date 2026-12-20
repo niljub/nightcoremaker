@@ -1,5 +1,5 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { encodeWav, renderAudio } from '$lib/audio.js';
 	import { paintFrame, renderFrame } from '$lib/frames.js';
 
@@ -21,6 +21,11 @@
 	let imageError = $state('');
 	let exportError = $state('');
 	let exportProgress = $state(null);
+	let studioOpen = $state(false);
+	let dragging = $state(false);
+	let audioInput;
+	let dropButton = $state();
+	let studioHeading = $state();
 
 	let exportController;
 	let context;
@@ -35,7 +40,7 @@
 	let startedAt = 0;
 	let audioRequest = 0;
 	let imageRequest = 0;
-	let fileStem = '';
+	let fileStem = $state('');
 
 	function audioContext() {
 		if (!context) {
@@ -148,8 +153,27 @@
 		return stereo.startRendering();
 	}
 
-	async function loadAudio(event) {
-		const file = event.currentTarget.files[0];
+	function chooseAudio(event) {
+		const input = event.currentTarget;
+		const file = input.files[0];
+		input.value = '';
+		loadAudio(file);
+	}
+
+	function dragAudio(event) {
+		if (!event.dataTransfer.types.includes('Files')) return;
+		event.preventDefault();
+		event.dataTransfer.dropEffect = 'copy';
+		dragging = true;
+	}
+
+	function dropAudio(event) {
+		event.preventDefault();
+		dragging = false;
+		loadAudio(event.dataTransfer.files[0]);
+	}
+
+	async function loadAudio(file) {
 		if (!file) return;
 		const request = ++audioRequest;
 		clearTimeout(renderTimer);
@@ -169,6 +193,12 @@
 			if (request !== audioRequest) return;
 			decodedAudio = decoded;
 			await prepareAudio();
+			if (request === audioRequest && audio && !studioOpen) {
+				const moveFocus = document.activeElement === dropButton;
+				studioOpen = true;
+				await tick();
+				if (moveFocus && document.activeElement === document.body) studioHeading?.focus();
+			}
 		} catch {
 			if (request !== audioRequest) return;
 			preparing = false;
@@ -280,260 +310,405 @@
 
 <svelte:head>
 	<title>Nightcore Creator</title>
+	<meta name="description" content="Turn a local track into a nightcore remix and make a video for it, right in your browser." />
 </svelte:head>
 
-<main>
-	<header>
-		<div class="brand"><span aria-hidden="true">✦</span> NIGHTCORE STUDIO</div>
-		<h1>Nightcore <span>Creator</span></h1>
-		<p>Make a nightcore remix and give it a video of its own.</p>
-	</header>
+{#snippet mascot(size)}
+	<svg width={size} height={size} viewBox="0 0 128 128" aria-hidden="true" fill="none">
+		<circle cx="64" cy="64" r="61" fill="#281e35" stroke="#483652" stroke-width="2" />
+		<path d="M22 36v12m-6-6h12m75 34v10m-5-5h10" stroke="#e6aacb" stroke-width="2" stroke-linecap="round" />
+		<circle cx="102" cy="32" r="2" fill="#c6a9ec" />
+		<path d="M35 104c3-13 12-19 29-19s26 6 29 19c-15 18-43 18-58 0Z" fill="#9d77c1" stroke="#1b1325" stroke-width="3" />
+		<path d="M51 88v5l13 9 13-9v-5" fill="#e2a2c6" stroke="#1b1325" stroke-width="3" stroke-linejoin="round" />
+		<path d="M34 59c0-22 12-39 30-39 21 0 33 16 33 43 0 16 1 24 6 31-9 5-24 2-31-5H53c-7 7-21 10-29 5 5-7 10-20 10-35Z" fill="#ae80ca" stroke="#1b1325" stroke-width="3" stroke-linejoin="round" />
+		<path d="M40 57c0-15 10-25 24-25 15 0 25 10 25 25v10c0 15-12 25-25 25S40 82 40 67Z" fill="#ffe1df" stroke="#1b1325" stroke-width="3" />
+		<path d="M36 60c0-22 12-34 28-34 17 0 29 13 29 35-11-3-21-9-26-19-6 10-17 17-31 18Z" fill="#c897db" stroke="#1b1325" stroke-width="3" stroke-linejoin="round" />
+		<path d="m48 48 9-6m25 6 4 5" stroke="#f4b9db" stroke-width="2.5" stroke-linecap="round" />
+		<path d="M34 58v-7a30 30 0 0 1 60 0v7" stroke="#1b1325" stroke-width="9" stroke-linecap="round" />
+		<path d="M34 58v-7a30 30 0 0 1 60 0v7" stroke="#f2a6ca" stroke-width="4" stroke-linecap="round" />
+		<rect x="29" y="55" width="13" height="23" rx="6.5" fill="#e9a1cc" stroke="#1b1325" stroke-width="3" />
+		<rect x="87" y="55" width="13" height="23" rx="6.5" fill="#e9a1cc" stroke="#1b1325" stroke-width="3" />
+		<path d="M52 62v6m24-6v6m-15 8c2 2 4 2 6 0" stroke="#39213d" stroke-width="3" stroke-linecap="round" />
+		<path d="M47 73h4m26 0h4" stroke="#ed9fb5" stroke-width="3" stroke-linecap="round" />
+	</svg>
+{/snippet}
 
-	<div class="studio">
-		<section class="preview card" aria-labelledby="preview-title">
-			<div class="preview-heading">
-				<h2 id="preview-title">Video preview</h2>
-				<span class="badge">16:9</span>
-			</div>
-			<canvas bind:this={canvas} width="1280" height="720" aria-label="16:9 video preview">
-				Video preview requires canvas support.
-			</canvas>
-			<div class="transport">
-				<button class="play" disabled={!audio || (preparing && !playing)} onclick={togglePlayback}>
-					<span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
-					{playing ? 'Pause' : 'Play'}
-				</button>
-				<p role="status">{preparing ? 'Preparing audio…' : audio ? 'Track ready' : 'Choose an audio file to start'}</p>
-			</div>
-		</section>
+<header class="site-header">
+	<div class="shell topbar">
+		<div class="brand">{@render mascot(32)} Nightcore Creator</div>
+		<a class="github" href="https://github.com/niljub/nightcoremaker">
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+				<path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.57.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.15 1.72 1.15 1 1.72 2.64 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.5-.29-5.12-1.25-5.12-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.77 10.77 0 0 1 5.65 0c2.15-1.46 3.1-1.15 3.1-1.15.62 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z" />
+			</svg>
+			GitHub
+		</a>
+	</div>
+</header>
 
-		<section class="media card" aria-labelledby="media-title">
-			<h2 id="media-title"><span aria-hidden="true">01</span> Media</h2>
-			<label>
-				Audio file
-				<input type="file" accept="audio/*,.mp3,.wav" onchange={loadAudio} />
-			</label>
-			<label>
-				Background image
-				<input type="file" accept="image/*" onchange={loadImage} />
-			</label>
-			{#if imageError}<p class="error" role="alert">{imageError}</p>{/if}
-		</section>
-
-		<section class="audio card" aria-labelledby="audio-title">
-			<h2 id="audio-title"><span aria-hidden="true">02</span> Audio</h2>
-			<div class="slider">
-				<div><label for="speed">Speed</label> <output for="speed">{rate.toFixed(2)}×</output></div>
-				<input
-					id="speed"
-					type="range"
-					min="1"
-					max="1.5"
-					step="0.01"
-					value={rate}
-					style:--fill={`${(rate - 1) * 200}%`}
-					oninput={(event) => {
-						rate = event.currentTarget.valueAsNumber;
-						queueAudioRender();
-					}}
-				/>
-			</div>
-			<div class="slider">
-				<div><label for="pitch">Pitch</label> <output for="pitch">{pitch > 0 ? '+' : ''}{pitch.toFixed(2)} st</output></div>
-				<input
-					id="pitch"
-					type="range"
-					min="-12"
-					max="12"
-					step="0.01"
-					value={pitch}
-					aria-valuetext={`${pitch.toFixed(2)} semitones`}
-					style:--fill={`${(pitch + 12) / 24 * 100}%`}
-					oninput={(event) => {
-						pitch = event.currentTarget.valueAsNumber;
-						queueAudioRender();
-					}}
-				/>
-			</div>
-			<button class="classic" onclick={() => {
-				pitch = classicPitch(rate);
-				queueAudioRender();
-			}}><span aria-hidden="true">✦</span> Classic nightcore</button>
-			<div class="slider">
-				<div><label for="volume">Volume</label> <output for="volume">{volume}%</output></div>
-				<input
-					id="volume"
-					type="range"
-					min="0"
-					max="100"
-					value={volume}
-					style:--fill={`${volume}%`}
-					oninput={(event) => {
-						volume = event.currentTarget.valueAsNumber;
-						if (gain) gain.gain.value = volume / 100;
-					}}
-				/>
-			</div>
+<main class="shell">
+	<input type="file" accept="audio/*,.mp3,.wav" bind:this={audioInput} onchange={chooseAudio} hidden />
+	{#if !studioOpen}
+		<section class="welcome" aria-labelledby="welcome-title">
+			{@render mascot(120)}
+			<h1 id="welcome-title">Make it <span>nightcore.</span></h1>
+			<p>Remix a song and give it a video of its own.</p>
+			<button
+				class={['drop-zone', { dragging }]}
+				bind:this={dropButton}
+				aria-label="Choose an audio file or drop a song here"
+				aria-describedby="drop-hint"
+				onclick={() => audioInput.click()}
+				ondragover={dragAudio}
+				ondragleave={() => (dragging = false)}
+				ondrop={dropAudio}
+			>
+				<span class="drop-icon" aria-hidden="true">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />
+					</svg>
+				</span>
+				<strong>Drop a song here</strong>
+				<span class="browse">or browse files</span>
+				<span id="drop-hint">MP3, WAV or other supported audio</span>
+			</button>
+			<p role="status">{preparing ? 'Preparing audio…' : ''}</p>
 			{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
 		</section>
+	{:else}
+		<h1 class="studio-heading" bind:this={studioHeading} tabindex="-1">Your studio</h1>
+		<div class="studio">
+			<section class="preview card" aria-labelledby="preview-title">
+				<div class="preview-heading">
+					<h2 id="preview-title">Video preview</h2>
+					<span class="badge">16:9</span>
+				</div>
+				<canvas bind:this={canvas} width="1280" height="720" aria-label="16:9 video preview">
+					Video preview requires canvas support.
+				</canvas>
+				<div class="transport">
+					<button class="play" disabled={!audio || (preparing && !playing)} onclick={togglePlayback}>
+						<span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
+						{playing ? 'Pause' : 'Play'}
+					</button>
+					<div class="track">
+						<p class="track-name">{fileStem}</p>
+						<p role="status">{preparing ? 'Preparing audio…' : audio ? 'Track ready' : 'Choose another audio file'}</p>
+					</div>
+					<button class="change" onclick={() => audioInput.click()}>Change song</button>
+				</div>
+				{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
+			</section>
 
-		<section class="visualizer card" aria-labelledby="visualizer-title">
-			<h2 id="visualizer-title"><span aria-hidden="true">03</span> Visualizer</h2>
-			<label>
-				Style
-				<select bind:value={style}>
-					<option value="bars">Bars</option>
-					<option value="circle">Circle</option>
-					<option value="waveform">Waveform</option>
-				</select>
-			</label>
-		</section>
+			<aside class="card panel" aria-label="Studio controls">
+				<section aria-labelledby="sound-title">
+					<h2 id="sound-title">Sound</h2>
+					<div class="slider">
+						<div><label for="speed">Speed</label> <output for="speed">{rate.toFixed(2)}×</output></div>
+						<input
+							id="speed"
+							type="range"
+							min="1"
+							max="1.5"
+							step="0.01"
+							value={rate}
+							style:--fill={`${(rate - 1) * 200}%`}
+							oninput={(event) => {
+								rate = event.currentTarget.valueAsNumber;
+								queueAudioRender();
+							}}
+						/>
+					</div>
+					<div class="slider">
+						<div><label for="pitch">Pitch</label> <output for="pitch">{pitch > 0 ? '+' : ''}{pitch.toFixed(2)} st</output></div>
+						<input
+							id="pitch"
+							type="range"
+							min="-12"
+							max="12"
+							step="0.01"
+							value={pitch}
+							aria-valuetext={`${pitch.toFixed(2)} semitones`}
+							style:--fill={`${(pitch + 12) / 24 * 100}%`}
+							oninput={(event) => {
+								pitch = event.currentTarget.valueAsNumber;
+								queueAudioRender();
+							}}
+						/>
+					</div>
+					<button class="classic" onclick={() => {
+						pitch = classicPitch(rate);
+						queueAudioRender();
+					}}><span aria-hidden="true">✦</span> Classic nightcore</button>
+					<div class="slider">
+						<div><label for="volume">Volume</label> <output for="volume">{volume}%</output></div>
+						<input
+							id="volume"
+							type="range"
+							min="0"
+							max="100"
+							value={volume}
+							style:--fill={`${volume}%`}
+							oninput={(event) => {
+								volume = event.currentTarget.valueAsNumber;
+								if (gain) gain.gain.value = volume / 100;
+							}}
+						/>
+					</div>
+				</section>
 
-		<section class="text card" aria-labelledby="text-title">
-			<h2 id="text-title"><span aria-hidden="true">04</span> Text</h2>
-			<label>Artist <input type="text" bind:value={artist} /></label>
-			<label>Title <input type="text" bind:value={title} /></label>
-		</section>
+				<section aria-labelledby="look-title">
+					<h2 id="look-title">Look</h2>
+					<label>
+						Background image
+						<input type="file" accept="image/*" onchange={loadImage} />
+					</label>
+					{#if imageError}<p class="error" role="alert">{imageError}</p>{/if}
+					<label>
+						Visualizer style
+						<select bind:value={style}>
+							<option value="bars">Bars</option>
+							<option value="circle">Circle</option>
+							<option value="waveform">Waveform</option>
+						</select>
+					</label>
+					<div class="captions">
+						<label>Artist <input type="text" bind:value={artist} /></label>
+						<label>Title <input type="text" bind:value={title} /></label>
+					</div>
+				</section>
 
-		<section class="export card" aria-labelledby="export-title">
-			<h2 id="export-title"><span aria-hidden="true">05</span> Export</h2>
-			<p>1080p video or WAV audio. Files stay on this device.</p>
-			<div class="actions">
-				<button class="primary" disabled={!audio || preparing || exportProgress !== null} onclick={downloadMp4}>
-					Export MP4
-				</button>
-				<button disabled={!audio || preparing} onclick={downloadWav}>Download WAV</button>
-				{#if exportProgress !== null}
-					<button onclick={() => exportController?.abort()}>Cancel</button>
-				{/if}
-			</div>
-			{#if exportProgress !== null}
-				<p>
-					<label>Exporting MP4… {exportProgress}% <progress max="100" value={exportProgress}></progress></label>
-				</p>
-			{/if}
-			{#if exportError}<p class="error" role="alert">{exportError}</p>{/if}
-		</section>
-	</div>
+				<section aria-labelledby="export-title">
+					<h2 id="export-title">Export</h2>
+					<p>1080p video or WAV audio.</p>
+					<div class="actions">
+						<button class="primary" disabled={!audio || preparing || exportProgress !== null} onclick={downloadMp4}>
+							Export MP4
+						</button>
+						<button disabled={!audio || preparing} onclick={downloadWav}>Download WAV</button>
+						{#if exportProgress !== null}
+							<button onclick={() => exportController?.abort()}>Cancel</button>
+						{/if}
+					</div>
+					{#if exportProgress !== null}
+						<p>
+							<label>Exporting MP4… {exportProgress}% <progress max="100" value={exportProgress}></progress></label>
+						</p>
+					{/if}
+					{#if exportError}<p class="error" role="alert">{exportError}</p>{/if}
+				</section>
+			</aside>
+		</div>
+	{/if}
 </main>
+
+<footer class="site-footer">
+	<div class="shell footer-content">
+		<p>Nightcore Creator by <a href="https://github.com/niljub">niljub</a>. Files stay on your device.</p>
+		<p>Audio by <a href="https://github.com/cutterbl/SoundTouchJS">SoundTouchJS Core</a> · <a href="https://www.mozilla.org/MPL/2.0/">MPL-2.0</a> · <a href="https://www.npmjs.com/package/@soundtouchjs/core/v/2.1.1">Source</a></p>
+	</div>
+</footer>
 
 <style>
 	:global(body) {
+		--pink: #f1b3d5;
+		--lilac: #cfb8ed;
+		--muted: #beb0c9;
+		--border: #41334d;
+		--surface: #201827;
+		display: flex;
+		min-height: 100vh;
+		flex-direction: column;
 		margin: 0;
-		background:
-			radial-gradient(ellipse at 10% 0%, #382048 0%, transparent 52%),
-			radial-gradient(ellipse at 100% 20%, #212347 0%, transparent 45%),
-			#110e1b;
-		color: #fcf2ff;
+		background: #16111d;
+		color: #f9f0fa;
 		font: 1rem/1.45 system-ui, sans-serif;
 		color-scheme: dark;
 	}
 
-	main {
-		--pink: #ffb7ea;
-		--lilac: #cabaff;
-		--muted: #d3c7e4;
-		--border: #514163;
-		max-width: 76rem;
-		margin: auto;
-		padding: clamp(1.75rem, 5vw, 3.75rem) clamp(1rem, 4vw, 2rem);
+	.shell {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 74rem;
+		margin-inline: auto;
+		padding-inline: clamp(1rem, 4vw, 2rem);
 	}
 
-	header {
-		margin-bottom: clamp(1.4rem, 4vw, 2.4rem);
+	.site-header, .site-footer {
+		background: #1b1422;
 	}
 
-	.brand, .badge, h2 span {
-		color: var(--lilac);
-		font: 700 0.75rem/1.4 system-ui, sans-serif;
-		letter-spacing: 0.13em;
+	.site-header {
+		border-bottom: 1px solid var(--border);
 	}
 
-	.brand {
+	.topbar, .footer-content {
 		display: flex;
 		align-items: center;
-		gap: 0.65rem;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 3.75rem;
 	}
 
-	.brand span {
-		display: grid;
-		place-items: center;
-		width: 1.8rem;
-		height: 1.8rem;
-		border: 1px solid #855b9d;
-		border-radius: 0.6rem;
-		background: #3d2450;
-		color: var(--pink);
-		box-shadow: 0 0 1.1rem #ce73f13b;
-		font-size: 1rem;
-		letter-spacing: 0;
+	.brand, .github {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		font-size: 0.875rem;
+		font-weight: 700;
+	}
+
+	.github {
+		min-height: 2rem;
+		padding: 0 0.65rem;
+		border: 1px solid var(--border);
+		border-radius: 0.45rem;
+		text-decoration: none;
+	}
+
+	a { color: var(--muted); }
+	a:hover { color: var(--pink); }
+
+	.site-footer {
+		border-top: 1px solid var(--border);
+		font-size: 0.8125rem;
+	}
+
+	.footer-content a {
+		text-underline-offset: 0.16em;
+	}
+
+	main {
+		flex: 1;
+		padding-block: 2rem 3rem;
+	}
+
+	.welcome {
+		max-width: 39rem;
+		margin: clamp(0rem, 8vh - 2rem, 3.25rem) auto 0;
+		text-align: center;
+	}
+
+	.welcome > svg {
+		width: clamp(6rem, 22vw, 7.5rem);
+		height: auto;
+	}
+
+	.welcome > p:not(:empty) {
+		margin-top: 0.6rem;
 	}
 
 	h1, h2, p {
 		margin: 0;
 	}
 
-	h1 {
-		margin: 0.45rem 0 0.35rem;
-		font-size: clamp(2.2rem, 7vw, 4.65rem);
-		font-weight: 850;
-		line-height: 1.05;
-		letter-spacing: -0.055em;
+	.welcome h1 {
+		margin-top: 0.6rem;
+		font-size: clamp(2.25rem, 7vw, 3.65rem);
+		font-weight: 800;
+		line-height: 1.08;
+		letter-spacing: -0.05em;
 	}
 
 	h1 span {
 		color: var(--pink);
-		text-shadow: 0 0 2rem #e181d459;
 	}
 
 	p {
 		color: var(--muted);
 	}
 
+	.drop-zone {
+		display: flex;
+		width: 100%;
+		min-height: 13.5rem;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.3rem;
+		margin-top: clamp(1.75rem, 4vw, 2.5rem);
+		padding: 1.5rem;
+		border: 1px dashed #846891;
+		border-radius: 1rem;
+		background: var(--surface);
+		font-weight: 500;
+	}
+
+	.drop-zone:hover, .drop-zone.dragging {
+		border-color: var(--pink);
+		background: #2a1d32;
+	}
+
+	.drop-zone > * {
+		pointer-events: none;
+	}
+
+	.drop-zone strong {
+		font-size: 1.125rem;
+	}
+
+	.drop-icon {
+		display: grid;
+		width: 2.75rem;
+		height: 2.75rem;
+		place-items: center;
+		margin-bottom: 0.45rem;
+		border: 1px solid #614670;
+		border-radius: 0.7rem;
+		background: #332340;
+		color: var(--pink);
+	}
+
+	.browse {
+		color: var(--pink);
+		text-decoration: underline;
+		text-underline-offset: 0.17em;
+	}
+
+	#drop-hint {
+		margin-top: 0.4rem;
+		color: var(--muted);
+		font-size: 0.8125rem;
+	}
+
+	.studio-heading {
+		width: fit-content;
+		margin-bottom: 1rem;
+		font-size: 1.65rem;
+		letter-spacing: -0.03em;
+	}
+
 	.studio {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(20rem, 0.95fr);
-		grid-template-areas:
-			'preview preview media'
-			'preview preview audio'
-			'visualizer text export';
-		gap: 0.9rem;
+		grid-template-columns: minmax(0, 1fr) minmax(18.5rem, 20.5rem);
+		align-items: start;
+		gap: 1rem;
 	}
 
 	.card {
-		display: flex;
-		flex-direction: column;
 		min-width: 0;
-		gap: 0.75rem;
-		padding: clamp(0.9rem, 2vw, 1.2rem);
 		border: 1px solid var(--border);
-		border-radius: 1.15rem;
-		background: linear-gradient(145deg, #261c36, #1d172b 76%);
+		border-radius: 0.85rem;
+		background: var(--surface);
 	}
 
 	.preview {
-		grid-area: preview;
-		justify-content: space-between;
-		border-color: #78598f;
-		background: linear-gradient(150deg, #322143, #1d182c 80%);
-		box-shadow: 0 0 2rem #be73eb20;
+		display: grid;
+		gap: 0.75rem;
+		padding: 0.8rem;
 	}
 
-	.media { grid-area: media; }
-	.audio { grid-area: audio; }
-	.visualizer { grid-area: visualizer; }
-	.text { grid-area: text; }
-	.export { grid-area: export; }
+	.panel section {
+		display: grid;
+		gap: 0.55rem;
+		padding: 0.8rem 0.9rem;
+	}
+
+	.panel section + section {
+		border-top: 1px solid var(--border);
+	}
 
 	h2 {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		font-size: 1.1rem;
-	}
-
-	h2 span {
-		color: var(--pink);
+		font-size: 1rem;
 	}
 
 	.preview-heading, .transport, .slider > div {
@@ -545,31 +720,49 @@
 
 	.badge {
 		border: 1px solid var(--border);
-		border-radius: 2rem;
-		padding: 0.2rem 0.55rem;
-		background: #1a1428;
+		border-radius: 0.35rem;
+		padding: 0.15rem 0.45rem;
+		color: var(--lilac);
+		font-size: 0.75rem;
+		font-weight: 700;
 	}
 
-	.transport {
-		justify-content: flex-start;
+	.track {
+		min-width: 0;
+		margin-right: auto;
 	}
 
-	.transport p, .card p {
-		font-size: 0.88rem;
+	.track .track-name {
+		overflow: hidden;
+		color: inherit;
+		font-size: 0.875rem;
+		font-weight: 700;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.card p {
+		font-size: 0.8125rem;
 	}
 
 	canvas {
 		display: block;
 		width: 100%;
 		height: auto;
-		border-radius: 0.7rem;
+		border-radius: 0.45rem;
 		background: #191325;
-		box-shadow: 0 0 0 1px #776089;
 	}
 
-	.card > label, .export p label {
+	.panel label:has(input:not([type='range']), select, progress) {
 		display: grid;
-		gap: 0.35rem;
+		min-width: 0;
+		gap: 0.25rem;
+	}
+
+	.captions {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
 	}
 
 	label, output {
@@ -584,15 +777,16 @@
 	}
 
 	input[type='file'], input[type='text'], select, button {
-		min-height: 2.65rem;
-		border: 1px solid #675477;
-		border-radius: 0.65rem;
-		padding: 0.45rem 0.7rem;
-		background: #191425;
+		min-height: 2.25rem;
+		border: 1px solid #5b4868;
+		border-radius: 0.45rem;
+		padding: 0.3rem 0.55rem;
+		background: #191321;
 	}
 
 	input[type='file'], input[type='text'], select, progress {
 		width: 100%;
+		min-width: 0;
 	}
 
 	input[type='file'] {
@@ -603,7 +797,7 @@
 
 	input::file-selector-button {
 		margin-inline-end: 0.55rem;
-		padding: 0.45rem 0.55rem;
+		padding: 0.27rem 0.5rem;
 		border: 0;
 		border-radius: 0.4rem;
 		background: #402e58;
@@ -618,11 +812,11 @@
 	}
 
 	input[type='range'] {
-		--track: linear-gradient(90deg, var(--pink) 0%, var(--lilac) var(--fill), #7e688f var(--fill));
+		--track: linear-gradient(90deg, var(--pink) var(--fill), #796387 var(--fill));
 		appearance: none;
 		display: block;
 		width: 100%;
-		height: 1.65rem;
+		height: 1.4rem;
 		margin: 0;
 		border-radius: 0.5rem;
 		background: transparent;
@@ -647,8 +841,7 @@
 		height: 1rem;
 		margin-top: -0.325rem;
 		border-radius: 50%;
-		background: #fff0fb;
-		box-shadow: 0 0 0.6rem #ffa8e382;
+		background: #f8d3e8;
 	}
 
 	input[type='range']::-moz-range-thumb {
@@ -656,8 +849,7 @@
 		height: 1rem;
 		border: 0;
 		border-radius: 50%;
-		background: #fff0fb;
-		box-shadow: 0 0 0.6rem #ffa8e382;
+		background: #f8d3e8;
 	}
 
 	.actions {
@@ -667,9 +859,9 @@
 	}
 
 	button {
-		background: #38294b;
+		background: #33243d;
 		font-size: 0.875rem;
-		font-weight: 750;
+		font-weight: 700;
 	}
 
 	button:not(:disabled), select {
@@ -682,26 +874,28 @@
 
 	.primary, .play {
 		border-color: transparent;
-		background: linear-gradient(115deg, var(--pink), var(--lilac));
+		background: var(--pink);
 		color: #24132f;
 	}
 
 	.primary:not(:disabled):hover, .play:not(:disabled):hover {
-		box-shadow: 0 0 0.85rem #ffb7ea60;
+		background: #ffcae5;
 	}
 
 	.play {
-		min-width: 5rem;
+		min-width: 4.65rem;
 	}
 
-	button span {
+	.play span, .classic span {
 		margin-inline-end: 0.2rem;
 	}
 
 	.classic {
-		align-self: start;
+		justify-self: start;
 		color: var(--pink);
 	}
+
+	.change { white-space: nowrap; }
 
 	button:disabled {
 		border-color: var(--border);
@@ -722,21 +916,19 @@
 		accent-color: var(--pink);
 	}
 
-	@media (max-width: 55rem) {
+	@media (max-width: 48rem) {
 		.studio {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			grid-template-areas:
-				'preview preview'
-				'media audio'
-				'visualizer text'
-				'export export';
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 
 	@media (max-width: 38rem) {
-		.studio {
-			display: flex;
+		.footer-content {
 			flex-direction: column;
+			align-items: flex-start;
+			justify-content: center;
+			gap: 0.3rem;
+			padding-block: 0.8rem;
 		}
 	}
 </style>

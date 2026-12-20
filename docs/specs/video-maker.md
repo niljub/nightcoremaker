@@ -1,6 +1,6 @@
 # Video maker
 
-Status: agreed 2026-12-20. **Parts 1 and 2 are done**: built, reviewed, committed to `main` and deployed to https://niljub.github.io/nightcoremaker/ (commits `8e3324e`, `c55f899`, `1500738`). **Part 3 is done and reviewed**, committed to `main` (`a582282`, `664b88c`) and **deployed** to https://niljub.github.io/nightcoremaker/.
+Status: agreed 2026-12-20. **Parts 1 and 2 are done**: built, reviewed, committed to `main` and deployed to https://niljub.github.io/nightcoremaker/ (commits `8e3324e`, `c55f899`, `1500738`). **Part 3 is done and reviewed**, committed to `main` (`a582282`, `664b88c`) and **deployed** to https://niljub.github.io/nightcoremaker/. **Part 4 built, not yet reviewed**.
 
 Limit: MP4 export is held in memory and refused above an estimated 512 MiB, about 8:44 of output. The app can't trim, so a longer track needs a shorter file or a higher speed.
 
@@ -121,6 +121,47 @@ Then screenshots at desktop and phone width, and a short MP4 export checked with
 - No push or deploy until the owner says so.
 - The existing export limit (512 MiB, about 8:44 of output) and the video look stay unchanged.
 - Other resolutions or frame rates.
+
+## Part 4: site overhaul
+
+Status: Part 4 built, not yet reviewed. Requested by the owner 2026-12-21, who looked at https://de.nightcore.studio/ as inspiration. It should feel as concise as a real website, but not be a copy of it.
+
+### Decisions (owner, 2026-12-21)
+
+- Keep our dark purple and pink palette, toned down: less glow, tighter spacing, one consistent type scale.
+- Drop-first flow: accepted.
+- Mascot: an original inline SVG chibi girl with headphones, in our palette, drawn by the builder (image generation was denied). No copying of the other site's artwork.
+- Deploy is approved after review.
+
+### What will change
+
+- **Top bar.** Slim: mascot logo, name, GitHub link.
+- **Hero.** Short: mascot, headline, tagline.
+- **Before a song is loaded.** The hero plus a big drop zone, and nothing else.
+- **After a song is loaded.** The studio opens: the large preview and one compact side panel with three sections.
+  - **Sound:** speed, pitch, Classic nightcore, volume.
+  - **Look:** background, visualizer, artist, title.
+  - **Export:** the WAV and MP4 buttons.
+- **Footer.** Credits, and the MPL-2.0 and source notice.
+- **Phone.** The layout stacks.
+
+### Done when
+
+- `npm run build` and the 9 tests pass on Node 24.
+- Keyboard use and labels work: the drop zone, the controls and the panel are reachable, labelled and show visible focus.
+- Headless Chrome screenshots exist at desktop and phone width, both before and after loading a song.
+
+### Proof
+
+    npx -y node@24 node_modules/vite/bin/vite.js build
+    npx -y node@24 --test
+
+Then the four screenshots (desktop and phone, each before and after loading a song).
+
+### Out of scope for Part 4
+
+- The rendered video (`frames.js`, `video.js`), the audio processing and the 512 MiB export limit stay unchanged.
+- Copying the other site's artwork or layout.
 
 ## Not included
 
