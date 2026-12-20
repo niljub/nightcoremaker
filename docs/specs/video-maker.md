@@ -1,6 +1,6 @@
 # Video maker
 
-Status: agreed 2026-12-20. **Parts 1 and 2 are done**: built, reviewed, committed to `main` and deployed to https://niljub.github.io/nightcoremaker/ (commits `8e3324e`, `c55f899`, `1500738`).
+Status: agreed 2026-12-20. **Parts 1 and 2 are done**: built, reviewed, committed to `main` and deployed to https://niljub.github.io/nightcoremaker/ (commits `8e3324e`, `c55f899`, `1500738`). **Part 3 is done and reviewed**, committed to `main` (`a582282`, `664b88c`) and **deployed** to https://niljub.github.io/nightcoremaker/.
 
 Limit: MP4 export is held in memory and refused above an estimated 512 MiB, about 8:44 of output. The app can't trim, so a longer track needs a shorter file or a higher speed.
 
