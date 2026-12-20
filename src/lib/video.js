@@ -15,7 +15,10 @@ export async function exportMp4(buffer, settings, volume, signal, onProgress) {
 	const audioConfig = { codec: 'aac', bitrate: 192_000 };
 	const estimatedBytes = buffer.duration * (videoConfig.bitrate + audioConfig.bitrate) / 8;
 	if (estimatedBytes > MAX_OUTPUT_MIB * 1024 ** 2) {
-		throw new Error(`The estimated MP4 exceeds the ${MAX_OUTPUT_MIB} MiB in-browser export limit. Trim the track and try again.`);
+		throw new Error(
+			`The estimated MP4 exceeds the ${MAX_OUTPUT_MIB} MiB export limit (about 8:44 of output). ` +
+			'Use a shorter track or choose a higher speed.'
+		);
 	}
 
 	if (!globalThis.VideoEncoder || !globalThis.AudioEncoder) {
