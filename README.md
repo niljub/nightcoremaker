@@ -1,43 +1,24 @@
 # Nightcore Creator
 
-## Overview
-Nightcore Creator is a simple web application built with Svelte, designed to allow users to adjust playback rate, pitch, and volume of audio files interactively. It provides features such as audio file loading, playing, pausing, and downloading the modified audio.
+Turn a local track into a nightcore video with a background image, captions, and a visualizer. Your files stay in the browser.
 
-## Prerequisites
-Before you begin, ensure you have [Node.js](https://nodejs.org/) installed on your machine.
+**[Open Nightcore Creator](https://niljub.github.io/nightcoremaker/)**
 
-## Installation
+## Run locally
 
-To set up the project locally, follow these steps:
+Use Node.js 24 LTS (Node 20.19+ and Node 22.12+ are also supported).
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/niljub/nightcoremaker
-   cd nightcoremaker
-   ```
-
-2. Install the necessary dependencies:
-   ```bash
-   npm install
-   ```
-
-## Running the Application
-
-To run the application in development mode, execute:
-```bash
+```sh
+npm install
 npm run dev
 ```
-This will start the local server, usually on [http://localhost:5174](http://localhost:5174), and you can open this URL in your browser to view the app.
 
-## Features
+Open the URL Vite prints, usually [http://localhost:5173](http://localhost:5173). Run `npm run build` for a production build or `npm test` for the unit checks.
 
-- **Load Audio Files**: Users can load audio files from their local system.
-- **Playback Control**: Play or pause the loaded audio file.
-- **Adjust Playback Rate**: Increase or decrease the speed of the audio playback.
-- **Adjust Pitch**: Modify the pitch of the audio.
-- **Volume Control**: Adjust the volume level of the audio playback.
-- **Download**: Download the modified audio file.
+## Usage
 
-## Contributing
-Contributions to the Nightcore Creator are welcome! If you have suggestions or issues, please feel free to open an issue or create a pull request.
-
+1. Choose an audio file such as an MP3 or WAV. Name it `Artist - Title.mp3` to fill both captions automatically, or edit the captions yourself.
+2. Choose a background image. The 16:9 preview cover-fits it and adds bass-driven zoom, uppercase bracketed captions, a thin border, a heart, and a progress bar.
+3. Choose **Bars**, **Circle**, or **Waveform**, then press **Play** to see it react to the music. Set speed from 1.00× to 1.50× (default 1.25×). The pitch rises with the speed. Use the volume slider to adjust playback and download volume.
+4. Choose **Download WAV** to save the processed audio. At the default speed, a five-minute track becomes four minutes. The download is rendered offline, so you don't have to play the track first.
+5. Choose **Export MP4** to save the video at 1920×1080 and 30 frames per second with the current settings. Watch the progress percentage or choose **Cancel** to stop. Export requires a browser with WebCodecs and H.264 encoding, such as a recent Chrome version. The app uses AAC audio when available and falls back to Opus; some players may not support Opus in MP4.
