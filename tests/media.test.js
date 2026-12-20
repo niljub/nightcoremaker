@@ -6,47 +6,97 @@ import { processAudio } from '../src/lib/process-audio.js';
 import { exportMp4 } from '../src/lib/video.js';
 
 const sampleRate = 48000;
-const sine = Float32Array.from({ length: 2 * sampleRate }, (_, i) =>
-	0.5 * Math.sin(2 * Math.PI * 440 * i / sampleRate)
+const tones = Float32Array.from({ length: 2 * sampleRate }, (_, i) =>
+	0.5 * Math.sin(2 * Math.PI * (i < sampleRate ? 440 : 660) * i / sampleRate)
 );
 
-function frequency(samples) {
-	const start = Math.floor(samples.length * 0.15);
-	const end = Math.floor(samples.length * 0.85);
-	let cycles = 0;
-	for (let i = start; i < end; i++) {
-		if (samples[i - 1] <= 0 && samples[i] > 0) cycles++;
+function frequency(samples, start, end) {
+	let first;
+	let last;
+	let crossings = 0;
+	for (let i = Math.round(start * sampleRate); i < Math.round(end * sampleRate); i++) {
+		if (samples[i - 1] <= 0 && samples[i] > 0) {
+			last = i - samples[i] / (samples[i] - samples[i - 1]);
+			first ??= last;
+			crossings++;
+		}
 	}
-	return cycles * sampleRate / (end - start);
+	return (crossings - 1) * sampleRate / (last - first);
+}
+
+function assertAudio(samples, speed, semitones) {
+	const pitch = 2 ** (semitones / 12);
+	const midpoint = 1 / speed;
+	const length = Math.ceil(tones.length / speed);
+	assert.equal(samples.length, length);
+	assert.ok(Math.abs(frequency(samples, 0.2, 0.4) - 440 * pitch) < 3, 'first tone pitch');
+
+	let transition;
+	for (let time = midpoint - 0.15; time <= midpoint + 0.15; time += 0.01) {
+		if (frequency(samples, time - 0.012, time + 0.012) > 550 * pitch) {
+			transition = time;
+			break;
+		}
+	}
+	assert.ok(Math.abs(transition - midpoint) < 0.075, `tone change at ${transition}s, expected ${midpoint}s`);
+	assert.ok(Math.abs(frequency(samples, midpoint + 0.1, midpoint + 0.2) - 660 * pitch) < 3, 'second tone pitch');
+
+	const tail = samples.subarray(Math.floor(length * 0.95));
+	const rms = Math.sqrt(tail.reduce((energy, sample) => energy + sample ** 2, 0) / tail.length);
+	assert.ok(rms > 0.24, `last 5% RMS ${rms.toFixed(3)}, expected audible tone through the tail`);
 }
 
 test('changing speed shortens the track without changing pitch', () => {
-	const [rendered] = processAudio([sine], sampleRate, 1.5, 0);
-	assert.equal(rendered.length, Math.ceil(sine.length / 1.5));
-	assert.ok(Math.abs(frequency(rendered) - 440) < 2);
+	const [rendered] = processAudio([tones], sampleRate, 1.5, 0);
+	assertAudio(rendered, 1.5, 0);
 });
 
 test('changing pitch up or down preserves track length', () => {
 	for (const semitones of [-12, 12]) {
-		const [rendered] = processAudio([sine], sampleRate, 1, semitones);
-		assert.equal(rendered.length, sine.length);
-		assert.ok(Math.abs(frequency(rendered) - 440 * 2 ** (semitones / 12)) < 2);
+		const [rendered] = processAudio([tones], sampleRate, 1, semitones);
+		assertAudio(rendered, 1, semitones);
 	}
 });
 
 test('classic nightcore raises pitch and tempo by the same factor', () => {
 	const speed = 1.25;
-	const [rendered] = processAudio([sine], sampleRate, speed, 12 * Math.log2(speed));
-	assert.equal(rendered.length, sine.length / speed);
-	assert.ok(Math.abs(frequency(rendered) - 550) < 2);
+	const semitones = 12 * Math.log2(speed);
+	const [rendered] = processAudio([tones], sampleRate, speed, semitones);
+	assertAudio(rendered, speed, semitones);
 });
 
 test('combined speed and pitch changes keep opposing stereo channels separate', () => {
-	const [left, right] = processAudio([sine, sine.map((sample) => -sample)], sampleRate, 1.32, 7);
-	assert.equal(left.length, Math.ceil(sine.length / 1.32));
+	const [left, right] = processAudio([tones, tones.map((sample) => -sample)], sampleRate, 1.32, 7);
+	assertAudio(left, 1.32, 7);
 	assert.equal(right.length, left.length);
-	assert.ok(Math.abs(frequency(left) - 440 * 2 ** (7 / 12)) < 2);
 	assert.ok(left.every((sample, i) => Math.abs(sample + right[i]) < 1e-6));
+});
+
+test('classic resampling does not spike at former 4096-frame boundaries', () => {
+	const speed = 1.25;
+	const tone = Float32Array.from({ length: 2 * sampleRate }, (_, i) => Math.sin(2 * Math.PI * 10000 * i / sampleRate));
+	const [rendered] = processAudio([tone], sampleRate, speed, 12 * Math.log2(speed));
+	const angle = 2 * Math.PI * 12500 / sampleRate;
+	const nearEdge = (i) => Math.abs(i * speed - Math.round(i * speed / 4096) * 4096) < 4;
+	let sine = 0;
+	let cosine = 0;
+	// Fit only the interior phase so a fixed delay is not mistaken for an edge artifact.
+	for (let i = 8; i < rendered.length - 8; i++) {
+		if (nearEdge(i)) continue;
+		sine += rendered[i] * Math.sin(angle * i);
+		cosine += rendered[i] * Math.cos(angle * i);
+	}
+	const phase = Math.atan2(cosine, sine);
+	const edgeErrors = [];
+	const interiorErrors = [];
+	for (let i = 8; i < rendered.length - 8; i++) {
+		const errors = nearEdge(i) ? edgeErrors : interiorErrors;
+		errors.push((rendered[i] - Math.sin(angle * i + phase)) ** 2);
+	}
+	const rms = (errors) => Math.sqrt(errors.reduce((sum, error) => sum + error, 0) / errors.length);
+	const edgeRms = rms(edgeErrors);
+	const interiorRms = rms(interiorErrors);
+	assert.ok(edgeRms < 0.008 && edgeRms - interiorRms < 0.002, `edge RMS ${edgeRms}, interior RMS ${interiorRms}`);
 });
 
 test('WAV has the rendered stereo frame count and interleaved PCM samples', () => {

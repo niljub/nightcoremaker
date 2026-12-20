@@ -1,4 +1,4 @@
-/*! SoundTouchJS Core and Lanczos interpolation, MPL-2.0 (https://mozilla.org/MPL/2.0/).
+/*! SoundTouchJS Core, MPL-2.0 (https://mozilla.org/MPL/2.0/).
  * Source: https://github.com/cutterbl/SoundTouchJS
  */
 import { processAudio } from './process-audio.js';

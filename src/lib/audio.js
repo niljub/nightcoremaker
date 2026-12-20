@@ -11,8 +11,12 @@ export async function renderAudio(buffer, speed, pitch, signal) {
 			worker.onmessage = (event) => resolve(event.data);
 			worker.onerror = reject;
 			worker.onmessageerror = reject;
-			const input = Array.from({ length: numberOfChannels }, (_, i) => buffer.getChannelData(i));
-			worker.postMessage({ channels: input, sampleRate, speed, pitch });
+			const input = Array.from({ length: numberOfChannels }, (_, i) => {
+				const channel = new Float32Array(buffer.length);
+				buffer.copyFromChannel(channel, i);
+				return channel;
+			});
+			worker.postMessage({ channels: input, sampleRate, speed, pitch }, input.map((channel) => channel.buffer));
 		});
 		const audio = new AudioBuffer({ length: channels[0].length, numberOfChannels, sampleRate });
 		channels.forEach((channel, i) => audio.copyToChannel(channel, i));
