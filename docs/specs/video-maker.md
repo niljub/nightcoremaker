@@ -15,7 +15,7 @@ Make nightcore videos in the browser, like the owner's reference screenshot: a s
 ### What will change
 
 - Upgrade to Svelte 5, SvelteKit 2 and current Vite. Remove the broken `ffmpeg` dependency and `src/lib/index.js`.
-- **Audio:** one rate slider, 1.0–1.5, default 1.25. Pitch moves with speed (resampling, classic nightcore), not independent pitch shifting. Volume control.
+- **Audio:** one rate slider, 1.0–1.5, default 1.25. Pitch moves with speed (resampling, classic nightcore), not independent pitch shifting. *(Superseded by Part 3: speed and pitch are now independent.)* Volume control.
 - **Download WAV** works. The audio is rendered offline with an `OfflineAudioContext`, not recorded in real time.
 - **Inputs:** audio file, background image, artist and title text. Artist and title are filled in from the file name.
 - **16:9 canvas preview** that plays with the audio and shows:
@@ -79,9 +79,51 @@ Then check the Actions run on `main` and open https://niljub.github.io/nightcore
 - Changes to resampling quality.
 - Other resolutions or frame rates.
 
+## Part 3: independent pitch and interface redesign
+
+Requested by the owner 2026-12-20. This reverses the Part 1 decision "pitch follows speed": speed and pitch are now independent. The redesign covers the app interface only; the rendered video does not change.
+
+### What will change
+
+- **Audio: two independent controls.**
+  - **Speed** (tempo), current range 1.0–1.5.
+  - **Pitch** in semitones, about −12 to +12, in fine steps.
+  - Changing speed must not change pitch, and changing pitch must not change speed.
+  - Use a small, maintained time-stretch and pitch-shift library that runs in the browser (for example a SoundTouch-based one). No server.
+  - Preview, WAV and MP4 all use the same rendered buffer.
+  - A "Classic nightcore" button or link sets pitch to 12·log2(speed), so the old sound is one click away. It is the default: speed 1.25, pitch ≈ +3.86.
+  - Re-render without blocking the UI when a slider moves (debounced).
+- **Interface redesign, anime/nightcore vibe.**
+  - Neon and pastel accents, soft glow; playful but clean and readable.
+  - A large preview, with controls grouped as Media, Audio, Visualizer, Text and Export.
+  - Polished custom sliders and buttons.
+  - Works on desktop and phone, with visible keyboard focus and enough contrast.
+  - No heavy UI framework.
+  - The rendered video (`renderFrame`/`paintFrame` output) does not change.
+
+### Done when
+
+- `npm run build` and `npm test` pass on Node 24.
+- Unit tests show that speed changes length without changing pitch, and pitch changes pitch without changing length (for example a sine's frequency and duration within tolerance).
+- Headless Chrome screenshots of the new UI exist at desktop and phone width.
+- A short MP4 export still gives H.264 video plus audio, with duration ≈ audio length / speed.
+- README is updated.
+
+### Proof
+
+    npx -y node@24 node_modules/vite/bin/vite.js build
+    npx -y node@24 --test
+
+Then screenshots at desktop and phone width, and a short MP4 export checked with `ffprobe`.
+
+### Out of scope for Part 3
+
+- No push or deploy until the owner says so.
+- The existing export limit (512 MiB, about 8:44 of output) and the video look stay unchanged.
+- Other resolutions or frame rates.
+
 ## Not included
 
 - Server-side rendering or ffmpeg.
-- Pitch control separate from speed.
 - Anything beyond the elements listed above.
-- Committing or pushing in this repo is done by the builder for Part 2, not by the spec writer. Part 1 and Part 2 are committed together.
+- Committing or pushing in this repo is done by the builder, not by the spec writer.

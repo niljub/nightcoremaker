@@ -1,13 +1,26 @@
-export function renderAudio(buffer, rate) {
-	const length = Math.max(1, Math.ceil(buffer.length / rate));
-	const channels = Math.min(buffer.numberOfChannels, 2);
-	const context = new OfflineAudioContext(channels, length, buffer.sampleRate);
-	const source = context.createBufferSource();
-	source.buffer = buffer;
-	source.playbackRate.value = rate;
-	source.connect(context.destination);
-	source.start();
-	return context.startRendering();
+export async function renderAudio(buffer, speed, pitch, signal) {
+	signal.throwIfAborted();
+	if (speed === 1 && pitch === 0) return buffer;
+	const { sampleRate, numberOfChannels } = buffer;
+	const worker = new Worker(new URL('./audio.worker.js', import.meta.url), { type: 'module' });
+	let cancel;
+	try {
+		const channels = await new Promise((resolve, reject) => {
+			cancel = () => reject(signal.reason);
+			signal.addEventListener('abort', cancel, { once: true });
+			worker.onmessage = (event) => resolve(event.data);
+			worker.onerror = reject;
+			worker.onmessageerror = reject;
+			const input = Array.from({ length: numberOfChannels }, (_, i) => buffer.getChannelData(i));
+			worker.postMessage({ channels: input, sampleRate, speed, pitch });
+		});
+		const audio = new AudioBuffer({ length: channels[0].length, numberOfChannels, sampleRate });
+		channels.forEach((channel, i) => audio.copyToChannel(channel, i));
+		return audio;
+	} finally {
+		signal.removeEventListener('abort', cancel);
+		worker.terminate();
+	}
 }
 
 export function encodeWav(buffer, volume) {

@@ -4,12 +4,15 @@
 	import { paintFrame, renderFrame } from '$lib/frames.js';
 
 	const DEFAULT_RATE = 1.25;
+	const classicPitch = (speed) => 12 * Math.log2(speed);
+	const DEFAULT_PITCH = classicPitch(DEFAULT_RATE);
 	let canvas = $state();
 	let audio = $state(null);
 	let image = $state(null);
 	let artist = $state('');
 	let title = $state('');
 	let rate = $state(DEFAULT_RATE);
+	let pitch = $state(DEFAULT_PITCH);
 	let volume = $state(100);
 	let style = $state('bars');
 	let preparing = $state(false);
@@ -24,8 +27,10 @@
 	let gain;
 	let source;
 	let decodedAudio;
-	let requestedRate = DEFAULT_RATE;
 	let renderedRate = DEFAULT_RATE;
+	let renderedPitch = DEFAULT_PITCH;
+	let renderTimer;
+	let audioRender;
 	let position = 0;
 	let startedAt = 0;
 	let audioRequest = 0;
@@ -88,65 +93,87 @@
 		}
 	}
 
-	async function prepareAudio(input) {
-		const request = ++audioRequest;
-		preparing = true;
+	function queueAudioRender() {
+		if (!decodedAudio) return;
+		clearTimeout(renderTimer);
+		audioRender?.abort();
+		preparing = !audio || rate !== renderedRate || pitch !== renderedPitch;
 		audioError = '';
-		try {
-			const decoded = await input;
-			if (request !== audioRequest) return;
-			decodedAudio = decoded;
-			while (request === audioRequest) {
-				const speed = requestedRate;
-				if (audio && speed === renderedRate) return;
-				let rendered;
-				try {
-					rendered = await renderAudio(decoded, speed);
-				} catch (error) {
-					if (speed !== requestedRate) continue;
-					throw error;
-				}
-				if (request !== audioRequest) return;
-				if (speed !== requestedRate) continue;
+		if (preparing) renderTimer = setTimeout(prepareAudio, 160);
+	}
 
-				const resume = Boolean(source);
-				const nextPosition = currentTime() * renderedRate / speed;
-				stopPlayback();
-				audio = rendered;
-				renderedRate = speed;
-				position = Math.min(rendered.duration, nextPosition);
-				if (resume) startPlayback();
-				return;
-			}
+	async function prepareAudio() {
+		const controller = new AbortController();
+		audioRender = controller;
+		const speed = rate;
+		const semitones = pitch;
+		preparing = true;
+		try {
+			const rendered = await renderAudio(decodedAudio, speed, semitones, controller.signal);
+			controller.signal.throwIfAborted();
+			const resume = Boolean(source);
+			const nextPosition = currentTime() * renderedRate / speed;
+			stopPlayback();
+			audio = rendered;
+			renderedRate = speed;
+			renderedPitch = semitones;
+			position = Math.min(rendered.duration, nextPosition);
+			if (resume) startPlayback();
 		} catch {
-			if (request !== audioRequest) return;
+			if (controller.signal.aborted) return;
 			if (audio) {
 				rate = renderedRate;
-				requestedRate = renderedRate;
+				pitch = renderedPitch;
 			}
 			audioError = 'Could not prepare this audio. Try a supported file such as MP3 or WAV.';
 		} finally {
-			if (request === audioRequest) preparing = false;
+			if (audioRender === controller) {
+				audioRender = null;
+				if (!controller.signal.aborted) preparing = false;
+			}
 		}
 	}
 
 	async function decodeAudio(file) {
 		const ctx = audioContext();
-		return ctx.decodeAudioData(await file.arrayBuffer());
+		const decoded = await ctx.decodeAudioData(await file.arrayBuffer());
+		if (decoded.numberOfChannels <= 2) return decoded;
+
+		// Keep Web Audio's speaker downmix for surround inputs before passing stereo to SoundTouch.
+		const stereo = new OfflineAudioContext(2, decoded.length, decoded.sampleRate);
+		const node = stereo.createBufferSource();
+		node.buffer = decoded;
+		node.connect(stereo.destination);
+		node.start();
+		return stereo.startRendering();
 	}
 
-	function loadAudio(event) {
+	async function loadAudio(event) {
 		const file = event.currentTarget.files[0];
 		if (!file) return;
+		const request = ++audioRequest;
+		clearTimeout(renderTimer);
+		audioRender?.abort();
 		stopPlayback();
 		position = 0;
 		audio = null;
 		decodedAudio = null;
+		preparing = true;
+		audioError = '';
 		fileStem = file.name.replace(/\.[^.]+$/, '');
 		const separator = fileStem.indexOf(' - ');
 		artist = separator === -1 ? '' : fileStem.slice(0, separator).trim();
 		title = separator === -1 ? fileStem : fileStem.slice(separator + 3).trim();
-		prepareAudio(decodeAudio(file));
+		try {
+			const decoded = await decodeAudio(file);
+			if (request !== audioRequest) return;
+			decodedAudio = decoded;
+			await prepareAudio();
+		} catch {
+			if (request !== audioRequest) return;
+			preparing = false;
+			audioError = 'Could not open this audio. Try a supported file such as MP3 or WAV.';
+		}
 	}
 
 	async function loadImage(event) {
@@ -241,6 +268,8 @@
 
 	onMount(() => () => {
 		exportController?.abort();
+		clearTimeout(renderTimer);
+		audioRender?.abort();
 		audioRequest++;
 		imageRequest++;
 		stopPlayback();
@@ -254,178 +283,460 @@
 </svelte:head>
 
 <main>
-	<h1>Nightcore Creator</h1>
-	<p>Speed up a track, style its video preview, and download the audio or video.</p>
+	<header>
+		<div class="brand"><span aria-hidden="true">✦</span> NIGHTCORE STUDIO</div>
+		<h1>Nightcore <span>Creator</span></h1>
+		<p>Make a nightcore remix and give it a video of its own.</p>
+	</header>
 
-	<canvas bind:this={canvas} width="1280" height="720" aria-label="16:9 video preview">
-		Video preview requires canvas support.
-	</canvas>
+	<div class="studio">
+		<section class="preview card" aria-labelledby="preview-title">
+			<div class="preview-heading">
+				<h2 id="preview-title">Video preview</h2>
+				<span class="badge">16:9</span>
+			</div>
+			<canvas bind:this={canvas} width="1280" height="720" aria-label="16:9 video preview">
+				Video preview requires canvas support.
+			</canvas>
+			<div class="transport">
+				<button class="play" disabled={!audio || (preparing && !playing)} onclick={togglePlayback}>
+					<span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
+					{playing ? 'Pause' : 'Play'}
+				</button>
+				<p role="status">{preparing ? 'Preparing audio…' : audio ? 'Track ready' : 'Choose an audio file to start'}</p>
+			</div>
+		</section>
 
-	<div class="controls">
-		<label>
-			Audio file
-			<input type="file" accept="audio/*,.mp3,.wav" onchange={loadAudio} />
-		</label>
-		<label>
-			Background image
-			<input type="file" accept="image/*" onchange={loadImage} />
-		</label>
-		<label>
-			Artist
-			<input type="text" bind:value={artist} />
-		</label>
-		<label>
-			Title
-			<input type="text" bind:value={title} />
-		</label>
-		<div class="slider">
-			<div><label for="speed">Speed</label> <output for="speed">{rate.toFixed(2)}×</output></div>
-			<input
-				id="speed"
-				type="range"
-				min="1"
-				max="1.5"
-				step="0.01"
-				bind:value={rate}
-				onchange={(event) => {
-					requestedRate = event.currentTarget.valueAsNumber;
-					if (decodedAudio && !preparing && (!audio || requestedRate !== renderedRate)) {
-						prepareAudio(decodedAudio);
-					}
-				}}
-			/>
-		</div>
-		<div class="slider">
-			<div><label for="volume">Volume</label> <output for="volume">{volume}%</output></div>
-			<input
-				id="volume"
-				type="range"
-				min="0"
-				max="100"
-				value={volume}
-				oninput={(event) => {
-					volume = event.currentTarget.valueAsNumber;
-					if (gain) gain.gain.value = volume / 100;
-				}}
-			/>
-		</div>
-		<label>
-			Visualizer
-			<select bind:value={style}>
-				<option value="bars">Bars</option>
-				<option value="circle">Circle</option>
-				<option value="waveform">Waveform</option>
-			</select>
-		</label>
-		<div class="actions">
-			<button disabled={!audio || (preparing && !playing)} onclick={togglePlayback}>
-				{playing ? 'Pause' : 'Play'}
-			</button>
-			<button disabled={!audio || preparing} onclick={downloadWav}>Download WAV</button>
-			<button disabled={!audio || preparing || exportProgress !== null} onclick={downloadMp4}>
-				Export MP4
-			</button>
+		<section class="media card" aria-labelledby="media-title">
+			<h2 id="media-title"><span aria-hidden="true">01</span> Media</h2>
+			<label>
+				Audio file
+				<input type="file" accept="audio/*,.mp3,.wav" onchange={loadAudio} />
+			</label>
+			<label>
+				Background image
+				<input type="file" accept="image/*" onchange={loadImage} />
+			</label>
+			{#if imageError}<p class="error" role="alert">{imageError}</p>{/if}
+		</section>
+
+		<section class="audio card" aria-labelledby="audio-title">
+			<h2 id="audio-title"><span aria-hidden="true">02</span> Audio</h2>
+			<div class="slider">
+				<div><label for="speed">Speed</label> <output for="speed">{rate.toFixed(2)}×</output></div>
+				<input
+					id="speed"
+					type="range"
+					min="1"
+					max="1.5"
+					step="0.01"
+					value={rate}
+					style:--fill={`${(rate - 1) * 200}%`}
+					oninput={(event) => {
+						rate = event.currentTarget.valueAsNumber;
+						queueAudioRender();
+					}}
+				/>
+			</div>
+			<div class="slider">
+				<div><label for="pitch">Pitch</label> <output for="pitch">{pitch > 0 ? '+' : ''}{pitch.toFixed(2)} st</output></div>
+				<input
+					id="pitch"
+					type="range"
+					min="-12"
+					max="12"
+					step="0.01"
+					value={pitch}
+					aria-valuetext={`${pitch.toFixed(2)} semitones`}
+					style:--fill={`${(pitch + 12) / 24 * 100}%`}
+					oninput={(event) => {
+						pitch = event.currentTarget.valueAsNumber;
+						queueAudioRender();
+					}}
+				/>
+			</div>
+			<button class="classic" onclick={() => {
+				pitch = classicPitch(rate);
+				queueAudioRender();
+			}}><span aria-hidden="true">✦</span> Classic nightcore</button>
+			<div class="slider">
+				<div><label for="volume">Volume</label> <output for="volume">{volume}%</output></div>
+				<input
+					id="volume"
+					type="range"
+					min="0"
+					max="100"
+					value={volume}
+					style:--fill={`${volume}%`}
+					oninput={(event) => {
+						volume = event.currentTarget.valueAsNumber;
+						if (gain) gain.gain.value = volume / 100;
+					}}
+				/>
+			</div>
+			{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
+		</section>
+
+		<section class="visualizer card" aria-labelledby="visualizer-title">
+			<h2 id="visualizer-title"><span aria-hidden="true">03</span> Visualizer</h2>
+			<label>
+				Style
+				<select bind:value={style}>
+					<option value="bars">Bars</option>
+					<option value="circle">Circle</option>
+					<option value="waveform">Waveform</option>
+				</select>
+			</label>
+		</section>
+
+		<section class="text card" aria-labelledby="text-title">
+			<h2 id="text-title"><span aria-hidden="true">04</span> Text</h2>
+			<label>Artist <input type="text" bind:value={artist} /></label>
+			<label>Title <input type="text" bind:value={title} /></label>
+		</section>
+
+		<section class="export card" aria-labelledby="export-title">
+			<h2 id="export-title"><span aria-hidden="true">05</span> Export</h2>
+			<p>1080p video or WAV audio. Files stay on this device.</p>
+			<div class="actions">
+				<button class="primary" disabled={!audio || preparing || exportProgress !== null} onclick={downloadMp4}>
+					Export MP4
+				</button>
+				<button disabled={!audio || preparing} onclick={downloadWav}>Download WAV</button>
+				{#if exportProgress !== null}
+					<button onclick={() => exportController?.abort()}>Cancel</button>
+				{/if}
+			</div>
 			{#if exportProgress !== null}
-				<button onclick={() => exportController?.abort()}>Cancel</button>
+				<p>
+					<label>Exporting MP4… {exportProgress}% <progress max="100" value={exportProgress}></progress></label>
+				</p>
 			{/if}
-		</div>
+			{#if exportError}<p class="error" role="alert">{exportError}</p>{/if}
+		</section>
 	</div>
-
-	{#if preparing}<p role="status">Preparing audio…</p>{/if}
-	{#if exportProgress !== null}
-		<p>
-			<label>Exporting MP4… <progress max="100" value={exportProgress}></progress></label>
-			{exportProgress}%
-		</p>
-	{/if}
-	{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
-	{#if imageError}<p class="error" role="alert">{imageError}</p>{/if}
-	{#if exportError}<p class="error" role="alert">{exportError}</p>{/if}
 </main>
 
 <style>
 	:global(body) {
 		margin: 0;
-		background: #18121d;
-		color: #f9f1fb;
-		font-family: system-ui, sans-serif;
+		background:
+			radial-gradient(ellipse at 10% 0%, #382048 0%, transparent 52%),
+			radial-gradient(ellipse at 100% 20%, #212347 0%, transparent 45%),
+			#110e1b;
+		color: #fcf2ff;
+		font: 1rem/1.45 system-ui, sans-serif;
 		color-scheme: dark;
 	}
 
 	main {
-		max-width: 62rem;
-		margin: 2rem auto;
-		padding: 0 1rem;
+		--pink: #ffb7ea;
+		--lilac: #cabaff;
+		--muted: #d3c7e4;
+		--border: #514163;
+		max-width: 76rem;
+		margin: auto;
+		padding: clamp(1.75rem, 5vw, 3.75rem) clamp(1rem, 4vw, 2rem);
 	}
 
-	h1, p {
-		margin: 0 0 1rem;
+	header {
+		margin-bottom: clamp(1.4rem, 4vw, 2.4rem);
+	}
+
+	.brand, .badge, h2 span {
+		color: var(--lilac);
+		font: 700 0.75rem/1.4 system-ui, sans-serif;
+		letter-spacing: 0.13em;
+	}
+
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+	}
+
+	.brand span {
+		display: grid;
+		place-items: center;
+		width: 1.8rem;
+		height: 1.8rem;
+		border: 1px solid #855b9d;
+		border-radius: 0.6rem;
+		background: #3d2450;
+		color: var(--pink);
+		box-shadow: 0 0 1.1rem #ce73f13b;
+		font-size: 1rem;
+		letter-spacing: 0;
+	}
+
+	h1, h2, p {
+		margin: 0;
+	}
+
+	h1 {
+		margin: 0.45rem 0 0.35rem;
+		font-size: clamp(2.2rem, 7vw, 4.65rem);
+		font-weight: 850;
+		line-height: 1.05;
+		letter-spacing: -0.055em;
+	}
+
+	h1 span {
+		color: var(--pink);
+		text-shadow: 0 0 2rem #e181d459;
 	}
 
 	p {
-		color: #d3c3db;
+		color: var(--muted);
+	}
+
+	.studio {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(20rem, 0.95fr);
+		grid-template-areas:
+			'preview preview media'
+			'preview preview audio'
+			'visualizer text export';
+		gap: 0.9rem;
+	}
+
+	.card {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		gap: 0.75rem;
+		padding: clamp(0.9rem, 2vw, 1.2rem);
+		border: 1px solid var(--border);
+		border-radius: 1.15rem;
+		background: linear-gradient(145deg, #261c36, #1d172b 76%);
+	}
+
+	.preview {
+		grid-area: preview;
+		justify-content: space-between;
+		border-color: #78598f;
+		background: linear-gradient(150deg, #322143, #1d182c 80%);
+		box-shadow: 0 0 2rem #be73eb20;
+	}
+
+	.media { grid-area: media; }
+	.audio { grid-area: audio; }
+	.visualizer { grid-area: visualizer; }
+	.text { grid-area: text; }
+	.export { grid-area: export; }
+
+	h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		font-size: 1.1rem;
+	}
+
+	h2 span {
+		color: var(--pink);
+	}
+
+	.preview-heading, .transport, .slider > div {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.badge {
+		border: 1px solid var(--border);
+		border-radius: 2rem;
+		padding: 0.2rem 0.55rem;
+		background: #1a1428;
+	}
+
+	.transport {
+		justify-content: flex-start;
+	}
+
+	.transport p, .card p {
+		font-size: 0.88rem;
 	}
 
 	canvas {
 		display: block;
 		width: 100%;
 		height: auto;
-		border-radius: 0.4rem;
-		background: #211829;
+		border-radius: 0.7rem;
+		background: #191325;
+		box-shadow: 0 0 0 1px #776089;
 	}
 
-	.controls {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-		gap: 1rem;
-		margin: 1rem 0;
-	}
-
-	.controls > label, .slider {
+	.card > label, .export p label {
 		display: grid;
 		gap: 0.35rem;
-		min-width: 0;
+	}
+
+	label, output {
+		font-size: 0.875rem;
+		font-weight: 650;
 	}
 
 	input, select, button {
 		font: inherit;
-		accent-color: #ef9de5;
-	}
-
-	input[type='text'], select, button {
-		min-height: 2.4rem;
-		border: 1px solid #6d5277;
-		border-radius: 0.35rem;
-		padding: 0 0.6rem;
-		background: #2b2034;
 		color: inherit;
+		box-sizing: border-box;
 	}
 
-	input[type='file'] {
+	input[type='file'], input[type='text'], select, button {
+		min-height: 2.65rem;
+		border: 1px solid #675477;
+		border-radius: 0.65rem;
+		padding: 0.45rem 0.7rem;
+		background: #191425;
+	}
+
+	input[type='file'], input[type='text'], select, progress {
 		width: 100%;
 	}
 
+	input[type='file'] {
+		padding: 0.3rem;
+		color: var(--muted);
+		font-size: 0.8rem;
+	}
+
+	input::file-selector-button {
+		margin-inline-end: 0.55rem;
+		padding: 0.45rem 0.55rem;
+		border: 0;
+		border-radius: 0.4rem;
+		background: #402e58;
+		color: #fcf2ff;
+		font: inherit;
+		cursor: pointer;
+	}
+
 	output {
-		color: #ef9de5;
+		color: var(--pink);
+		font-variant-numeric: tabular-nums;
+	}
+
+	input[type='range'] {
+		--track: linear-gradient(90deg, var(--pink) 0%, var(--lilac) var(--fill), #7e688f var(--fill));
+		appearance: none;
+		display: block;
+		width: 100%;
+		height: 1.65rem;
+		margin: 0;
+		border-radius: 0.5rem;
+		background: transparent;
+		cursor: pointer;
+	}
+
+	input[type='range']::-webkit-slider-runnable-track {
+		height: 0.35rem;
+		border-radius: 1rem;
+		background: var(--track);
+	}
+
+	input[type='range']::-moz-range-track {
+		height: 0.35rem;
+		border-radius: 1rem;
+		background: var(--track);
+	}
+
+	input[type='range']::-webkit-slider-thumb {
+		appearance: none;
+		width: 1rem;
+		height: 1rem;
+		margin-top: -0.325rem;
+		border-radius: 50%;
+		background: #fff0fb;
+		box-shadow: 0 0 0.6rem #ffa8e382;
+	}
+
+	input[type='range']::-moz-range-thumb {
+		width: 1rem;
+		height: 1rem;
+		border: 0;
+		border-radius: 50%;
+		background: #fff0fb;
+		box-shadow: 0 0 0.6rem #ffa8e382;
 	}
 
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.5rem;
-		align-items: end;
 	}
 
-	button:not(:disabled) {
+	button {
+		background: #38294b;
+		font-size: 0.875rem;
+		font-weight: 750;
+	}
+
+	button:not(:disabled), select {
 		cursor: pointer;
-		background: #783368;
+	}
+
+	button:not(:disabled):hover, input[type='file']:hover {
+		border-color: var(--pink);
+	}
+
+	.primary, .play {
+		border-color: transparent;
+		background: linear-gradient(115deg, var(--pink), var(--lilac));
+		color: #24132f;
+	}
+
+	.primary:not(:disabled):hover, .play:not(:disabled):hover {
+		box-shadow: 0 0 0.85rem #ffb7ea60;
+	}
+
+	.play {
+		min-width: 5rem;
+	}
+
+	button span {
+		margin-inline-end: 0.2rem;
+	}
+
+	.classic {
+		align-self: start;
+		color: var(--pink);
 	}
 
 	button:disabled {
-		opacity: 0.6;
+		border-color: var(--border);
+		background: #282031;
+		color: #a497b4;
+	}
+
+	:focus-visible {
+		outline: 2px solid #ffe4fa;
+		outline-offset: 3px;
 	}
 
 	.error {
-		color: #ffb1be;
+		color: #ffbec9;
+	}
+
+	progress {
+		accent-color: var(--pink);
+	}
+
+	@media (max-width: 55rem) {
+		.studio {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-areas:
+				'preview preview'
+				'media audio'
+				'visualizer text'
+				'export export';
+		}
+	}
+
+	@media (max-width: 38rem) {
+		.studio {
+			display: flex;
+			flex-direction: column;
+		}
 	}
 </style>
