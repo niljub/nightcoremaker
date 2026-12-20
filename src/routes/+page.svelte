@@ -161,17 +161,23 @@
 	}
 
 	function dragAudio(event) {
-		if (!event.dataTransfer.types.includes('Files')) return;
+		if (!event.dataTransfer.types.includes('Files') || event.target.matches?.('input[type="file"]')) return;
 		event.preventDefault();
 		event.dataTransfer.dropEffect = 'copy';
 		dragging = event.composedPath().includes(dropButton);
 	}
 
 	function dropAudio(event) {
-		if (!event.dataTransfer.types.includes('Files')) return;
+		if (!event.dataTransfer.types.includes('Files') || event.target.matches?.('input[type="file"]')) return;
 		event.preventDefault();
 		dragging = false;
-		loadAudio(event.dataTransfer.files[0]);
+		const file = event.dataTransfer.files[0];
+		if (!file) return;
+		if (file.type && !file.type.startsWith('audio/')) {
+			audioError = 'Drop an audio file such as MP3 or WAV.';
+			return;
+		}
+		loadAudio(file);
 	}
 
 	async function loadAudio(file) {
