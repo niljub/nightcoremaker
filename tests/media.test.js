@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { encodeWav } from '../src/lib/audio.js';
 import { paintFrame, renderFrame } from '../src/lib/frames.js';
+import { exportMp4 } from '../src/lib/video.js';
 
 test('WAV has the rendered stereo frame count and interleaved PCM samples', () => {
 	const channels = [new Float32Array([1, 0]), new Float32Array([-1, 0.25])];
@@ -72,4 +73,8 @@ test('caption fitting is reused across frames and refreshed when the title chang
 	paintFrame(ctx, { ...frame, title: 'New title' });
 	assert.equal(captions.at(-1)[0], 'NEW TITLE');
 	assert.equal(measurements, firstMeasurements + 1);
+});
+
+test('MP4 export rejects an oversized estimate before touching browser encoders', async () => {
+	await assert.rejects(exportMp4({ duration: 9 * 60 }), /estimated MP4 exceeds the 512 MiB/);
 });

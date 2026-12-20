@@ -8,20 +8,26 @@ const WIDTH = 1920;
 const HEIGHT = 1080;
 const FPS = 30;
 const AUDIO_BATCH_FRAMES = 6;
+const MAX_OUTPUT_MIB = 512;
 
 export async function exportMp4(buffer, settings, volume, signal, onProgress) {
+	const videoConfig = { codec: 'avc', bitrate: 8_000_000 };
+	const audioConfig = { codec: 'aac', bitrate: 192_000 };
+	const estimatedBytes = buffer.duration * (videoConfig.bitrate + audioConfig.bitrate) / 8;
+	if (estimatedBytes > MAX_OUTPUT_MIB * 1024 ** 2) {
+		throw new Error(`The estimated MP4 exceeds the ${MAX_OUTPUT_MIB} MiB in-browser export limit. Trim the track and try again.`);
+	}
+
 	if (!globalThis.VideoEncoder || !globalThis.AudioEncoder) {
 		throw new Error('MP4 export needs WebCodecs. Try a recent version of Chrome over HTTPS.');
 	}
 
-	const videoConfig = { codec: 'avc', bitrate: 8_000_000 };
 	if (!await canEncodeVideo(videoConfig.codec, {
 		width: WIDTH, height: HEIGHT, frameRate: FPS, bitrate: videoConfig.bitrate
 	})) {
 		throw new Error('This browser cannot encode H.264 at 1080p. Try a recent version of Chrome.');
 	}
 	const { sampleRate, numberOfChannels } = buffer;
-	const audioConfig = { codec: 'aac', bitrate: 192_000 };
 	const audioOptions = { sampleRate, numberOfChannels, bitrate: audioConfig.bitrate };
 	if (!await canEncodeAudio('aac', audioOptions)) {
 		if (!await canEncodeAudio('opus', audioOptions)) {
