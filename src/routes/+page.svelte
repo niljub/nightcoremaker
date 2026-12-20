@@ -164,10 +164,11 @@
 		if (!event.dataTransfer.types.includes('Files')) return;
 		event.preventDefault();
 		event.dataTransfer.dropEffect = 'copy';
-		dragging = true;
+		dragging = event.composedPath().includes(dropButton);
 	}
 
 	function dropAudio(event) {
+		if (!event.dataTransfer.types.includes('Files')) return;
 		event.preventDefault();
 		dragging = false;
 		loadAudio(event.dataTransfer.files[0]);
@@ -313,6 +314,8 @@
 	<meta name="description" content="Turn a local track into a nightcore remix and make a video for it, right in your browser." />
 </svelte:head>
 
+<svelte:window ondragover={dragAudio} ondrop={dropAudio} />
+
 {#snippet mascot(size)}
 	<svg width={size} height={size} viewBox="0 0 128 128" aria-hidden="true" fill="none">
 		<circle cx="64" cy="64" r="61" fill="#281e35" stroke="#483652" stroke-width="2" />
@@ -358,9 +361,7 @@
 				aria-label="Choose an audio file or drop a song here"
 				aria-describedby="drop-hint"
 				onclick={() => audioInput.click()}
-				ondragover={dragAudio}
 				ondragleave={() => (dragging = false)}
-				ondrop={dropAudio}
 			>
 				<span class="drop-icon" aria-hidden="true">
 					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -778,7 +779,7 @@
 
 	input[type='file'], input[type='text'], select, button {
 		min-height: 2.25rem;
-		border: 1px solid #5b4868;
+		border: 1px solid #796387;
 		border-radius: 0.45rem;
 		padding: 0.3rem 0.55rem;
 		background: #191321;
