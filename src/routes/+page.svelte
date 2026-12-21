@@ -28,7 +28,7 @@
 	let studioOpen = $state(false);
 	let dragging = $state(false);
 	let audioInput;
-	let imageInput;
+	let imageInput = $state();
 	let imageName = $state('');
 	let dropButton = $state();
 	let studioHeading = $state();
@@ -42,7 +42,10 @@
 	let renderedPitch = DEFAULT_PITCH;
 	let renderTimer;
 	let audioRender;
-	let position = 0;
+	let position = $state(0);
+	let playhead = $state(0);
+	let scrubPointer = null;
+	let scrubAudio = null;
 	let startedAt = 0;
 	let audioRequest = 0;
 	let imageRequest = 0;
@@ -102,6 +105,47 @@
 		} catch {
 			if (selectedAudio === audio) audioError = 'Could not start audio playback.';
 		}
+	}
+
+	function formatTime(seconds) {
+		const whole = Math.max(0, Math.floor(seconds));
+		const hours = Math.floor(whole / 3600);
+		const minutes = Math.floor(whole / 60) % 60;
+		const secs = String(whole % 60).padStart(2, '0');
+		return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${secs}` : `${minutes}:${secs}`;
+	}
+
+	function seekTo(seconds) {
+		if (!audio || !Number.isFinite(seconds)) return;
+		const resume = Boolean(source);
+		stopPlayback();
+		position = Math.max(0, Math.min(seconds, audio.duration));
+		playhead = position;
+		if (resume && position < audio.duration) startPlayback();
+	}
+
+	function skipBy(seconds) {
+		seekTo(currentTime() + seconds);
+	}
+
+	function beginScrub(event) {
+		if (!audio || event.button !== 0 || !event.isPrimary) return;
+		scrubPointer = event.pointerId;
+		scrubAudio = source ? audio : null;
+		stopPlayback();
+	}
+
+	function endScrub(event) {
+		if (scrubPointer !== event.pointerId) return;
+		scrubPointer = null;
+		if (scrubAudio && scrubAudio === audio && !source && position < audio.duration) startPlayback();
+		scrubAudio = null;
+	}
+
+	function timelineKeys(event) {
+		if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+		event.preventDefault();
+		skipBy(event.key === 'ArrowLeft' ? -5 : 5);
 	}
 
 	function queueAudioRender() {
@@ -306,7 +350,8 @@
 		let frame;
 		function draw() {
 			const latency = animate ? (context.outputLatency ?? context.baseLatency ?? 0) : 0;
-			const time = Math.max(position, currentTime() - latency);
+			const time = Math.min(buffer?.duration ?? 0, Math.max(position, currentTime() - latency));
+			playhead = animate ? Math.floor(time * 10) / 10 : time;
 			paintFrame(ctx, renderFrame(buffer, time, settings));
 			if (animate) frame = requestAnimationFrame(draw);
 		}
@@ -333,7 +378,7 @@
 	<meta name="description" content="Adjust a track’s speed and pitch, then export WAV or 1080p MP4. Files stay on your device." />
 </svelte:head>
 
-<svelte:window ondragover={dragAudio} ondrop={dropAudio} />
+<svelte:window ondragover={dragAudio} ondrop={dropAudio} onpointerup={endScrub} onpointercancel={endScrub} />
 
 <div class="browser">
 <header class="site-header">
@@ -410,18 +455,44 @@
 					<h2 id="preview-title"><span aria-hidden="true">▣</span> Video preview</h2>
 					<span class="badge">16:9</span>
 				</div>
-				<canvas bind:this={canvas} width="1280" height="720" aria-label="16:9 video preview">
-					Video preview requires canvas support.
-				</canvas>
-				<div class="transport">
-					<button class="play" disabled={!audio || (preparing && !playing)} onclick={togglePlayback}>
-						<span aria-hidden="true">{playing ? 'Ⅱ' : '▸'}</span>
-						{playing ? 'Pause' : 'Play'}
-					</button>
-					<div class="track">
-						<p role="status">{preparing ? 'Preparing audio…' : audio ? 'Track ready' : 'Choose another audio file'}</p>
+				<div class={['preview-screen', { playing }]}>
+					<canvas bind:this={canvas} width="1280" height="720" aria-label="16:9 video preview">
+						Video preview requires canvas support.
+					</canvas>
+					<div class="player-overlay" role="group" aria-label="Preview playback controls">
+						<div class="timeline">
+							<div class="timeline-rail" aria-hidden="true">
+								<span style:width={`${audio ? playhead / audio.duration * 100 : 0}%`}></span>
+							</div>
+							<input
+								type="range"
+								min="0"
+								max={audio?.duration ?? 0}
+								step="any"
+								value={playhead}
+								disabled={!audio}
+								aria-label="Seek preview"
+								aria-valuetext={`${formatTime(playhead)} of ${formatTime(audio?.duration ?? 0)}`}
+								onpointerdown={beginScrub}
+								oninput={(event) => seekTo(event.currentTarget.valueAsNumber)}
+								onkeydown={timelineKeys}
+							/>
+						</div>
+						<div class="player-actions">
+							<button disabled={!audio} aria-label="Back 5 seconds" title="Back 5 seconds" onclick={() => skipBy(-5)}>
+								<span aria-hidden="true">↶ 5</span>
+							</button>
+							<button class="play" disabled={!audio || (preparing && !playing)} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause' : 'Play'} onclick={togglePlayback}>
+								<span aria-hidden="true">{playing ? 'Ⅱ' : '▸'}</span>
+							</button>
+							<button disabled={!audio} aria-label="Forward 5 seconds" title="Forward 5 seconds" onclick={() => skipBy(5)}>
+								<span aria-hidden="true">5 ↷</span>
+							</button>
+							<span class="player-time" aria-hidden="true">{formatTime(playhead)} / {formatTime(audio?.duration ?? 0)}</span>
+						</div>
 					</div>
 				</div>
+				<p class="track" role="status">{preparing ? 'Preparing audio…' : audio ? 'Track ready' : 'Choose another audio file'}</p>
 				<label class="preview-option">
 					Visualizer style
 					<select bind:value={style}>
@@ -653,12 +724,30 @@
 	.preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 4px; }
 	.preview-heading, .panel h2 { box-sizing: border-box; display: flex; align-items: center; min-height: 28px; font-size: 13px; line-height: 1.2; padding: 3px 5px; }
 	.preview-heading h2 { font: inherit; }
-	.preview-heading, .transport, .slider > div { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+	.preview-heading, .slider > div { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 	.badge { color: #fff; font: 12px 'Courier New', monospace; white-space: nowrap; }
 	canvas { box-sizing: border-box; display: block; border: 3px inset #987fae; width: 100%; height: auto; background: #190f29; }
-	.transport { min-width: 0; background: #a898be; padding: 4px; }
-	.transport > button { flex: none; }
-	.track { flex: 1; min-width: 0; padding: 2px 5px; background: #21182c; border: 2px inset #9581a7; color: #bdfac6; font: 11px/1.3 'Courier New', monospace; }
+	.preview-screen { position: relative; min-width: 0; }
+	.player-overlay { position: absolute; inset: auto 3px 3px; background: #1d112eea; color: #fff; padding: 0 7px 5px; }
+	.player-actions { display: flex; align-items: center; gap: 4px; }
+	.player-overlay button { min-width: 42px; min-height: 34px; padding: 2px 6px; border: 1px outset #aa88bb; background: #372148; color: #fff; font-size: 15px; }
+	.player-overlay .play { min-width: 42px; background: #f1b6df; color: #1d112e; }
+	.player-overlay button:not(:disabled):hover { background: #56366e; color: #fff; }
+	.player-overlay button:disabled { opacity: .48; }
+	.player-time { margin-inline-start: 4px; white-space: nowrap; font: bold 11px 'Courier New', monospace; }
+	.timeline { position: relative; display: grid; align-items: center; }
+	.timeline-rail { grid-area: 1 / 1; height: 4px; margin-inline: 5px; background: #8d799e; }
+	.timeline-rail span { display: block; height: 100%; background: #ffa9de; }
+	.timeline input[type='range'] { grid-area: 1 / 1; position: relative; height: 20px; }
+	.timeline input[type='range']::-webkit-slider-runnable-track { height: 4px; border: 0; background: transparent; }
+	.timeline input[type='range']::-moz-range-track { height: 4px; border: 0; background: transparent; }
+	.timeline input[type='range']::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -3px; border: 0; background: #ffa9de; }
+	.timeline input[type='range']::-moz-range-thumb { width: 10px; height: 10px; border: 0; background: #ffa9de; }
+	.player-overlay :focus-visible { outline-color: #ffcdf0; outline-offset: -1px; }
+	@media (hover: hover) and (pointer: fine) {
+		.preview-screen.playing:not(:hover):not(:focus-within) .player-overlay { opacity: 0; pointer-events: none; }
+	}
+	.track { min-width: 0; padding: 2px 5px; background: #21182c; border: 2px inset #9581a7; color: #bdfac6; font: 11px/1.3 'Courier New', monospace; }
 
 	.preview-option { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 8px; align-items: center; padding: 2px 4px; }
 	.source-field { display: grid; min-width: 0; gap: 2px; }
@@ -687,8 +776,7 @@
 	button:not(:disabled):hover { background-color: #f8d7f0; }
 	.drop-zone:hover, .drop-zone.dragging { background-color: #fbe0fa; }
 	button:not(:disabled):active { border-style: inset; }
-	.primary, .play { background: #f1b6df; }
-	.play { min-width: 64px; }
+	.primary { background: #f1b6df; }
 	.classic { justify-self: start; }
 	.change { white-space: nowrap; }
 	button:disabled { color: #655b76; background: #d9cfe5; }
