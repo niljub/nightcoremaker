@@ -94,7 +94,7 @@ export function renderFrame(buffer, time, settings) {
 		...settings,
 		bands,
 		waveform,
-		zoom: 1 + 0.035 * bass,
+		zoom: settings.imagePulse === false ? 1 : 1 + 0.035 * bass,
 		progress: buffer ? clampedTime / buffer.duration : 0
 	};
 }
@@ -187,6 +187,43 @@ function paintCaption(ctx, text, y, size, minSize) {
 	ctx.fillText(caption.label, 85, y);
 }
 
+function paintCornerIcon(ctx, icon = 'heart') {
+	if (icon === 'heart') {
+		ctx.beginPath();
+		ctx.moveTo(1200, 642);
+		ctx.bezierCurveTo(1192, 635, 1176, 625, 1176, 614);
+		ctx.bezierCurveTo(1176, 600, 1192, 597, 1200, 608);
+		ctx.bezierCurveTo(1208, 597, 1224, 600, 1224, 614);
+		ctx.bezierCurveTo(1224, 625, 1208, 635, 1200, 642);
+		ctx.fill();
+	} else if (icon === 'star') {
+		ctx.beginPath();
+		for (let i = 0; i < 10; i++) {
+			const angle = i * Math.PI / 5 - Math.PI / 2;
+			const radius = i % 2 ? 11 : 25;
+			const x = 1200 + Math.cos(angle) * radius;
+			const y = 621 + Math.sin(angle) * radius;
+			if (i === 0) ctx.moveTo(x, y);
+			else ctx.lineTo(x, y);
+		}
+		ctx.closePath();
+		ctx.fill();
+	} else if (icon === 'note') {
+		ctx.beginPath();
+		ctx.ellipse(1189, 634, 11, 7, -0.3, 0, 2 * Math.PI);
+		ctx.fill();
+		ctx.beginPath();
+		ctx.moveTo(1197, 632);
+		ctx.lineTo(1197, 600);
+		ctx.lineTo(1220, 608);
+		ctx.lineTo(1220, 617);
+		ctx.lineTo(1203, 611);
+		ctx.lineTo(1203, 632);
+		ctx.closePath();
+		ctx.fill();
+	}
+}
+
 export function paintFrame(ctx, frame) {
 	const { image, artist, title, zoom, progress } = frame;
 	const pixelScale = ctx.canvas.width / WIDTH;
@@ -230,13 +267,7 @@ export function paintFrame(ctx, frame) {
 		paintCaption(ctx, artist, 585, 25, 18);
 		paintCaption(ctx, title, artist ? 628 : 614, 44, 24);
 	}
-	ctx.beginPath();
-	ctx.moveTo(1200, 642);
-	ctx.bezierCurveTo(1192, 635, 1176, 625, 1176, 614);
-	ctx.bezierCurveTo(1176, 600, 1192, 597, 1200, 608);
-	ctx.bezierCurveTo(1208, 597, 1224, 600, 1224, 614);
-	ctx.bezierCurveTo(1224, 625, 1208, 635, 1200, 642);
-	ctx.fill();
+	paintCornerIcon(ctx, frame.cornerIcon);
 	ctx.shadowBlur = 0;
 
 	ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';

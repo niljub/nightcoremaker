@@ -138,8 +138,36 @@ test('frames are repeatable and react to bass without mixing opposing channels t
 	assert.equal(Math.max(...quiet.bands), 0);
 	assert.equal(bass.progress, 0.75);
 	assert.ok(bass.zoom > 1);
+	const still = renderFrame(buffer, 0.75, { ...settings, imagePulse: false });
+	assert.equal(still.zoom, 1);
+	assert.deepEqual(still.bands, bass.bands);
+	assert.deepEqual(still.waveform, bass.waveform);
 	assert.ok(Math.max(...bass.bands) > 0.5);
 	assert.deepEqual(renderFrame(buffer, 0.75, settings), bass);
+});
+
+test('corner icon can be changed or hidden without changing the frame', () => {
+	const paths = [];
+	const ctx = new Proxy({
+		canvas: { width: 1280, height: 720 },
+		createLinearGradient: () => ({ addColorStop() {} }),
+		bezierCurveTo() { paths.push('heart'); },
+		closePath() { paths.push('polygon'); },
+		ellipse() { paths.push('note'); }
+	}, {
+		get: (target, key) => target[key] ?? (() => {})
+	});
+	const frame = renderFrame(null, 0, { style: 'bars' });
+	for (const [icon, expected] of [
+		[undefined, ['heart', 'heart', 'heart', 'heart']],
+		['star', ['polygon']],
+		['note', ['note', 'polygon']],
+		['off', []]
+	]) {
+		paths.length = 0;
+		paintFrame(ctx, { ...frame, cornerIcon: icon });
+		assert.deepEqual(paths, expected);
+	}
 });
 
 test('caption fitting is reused across frames and refreshed when the title changes', () => {

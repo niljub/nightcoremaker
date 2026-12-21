@@ -17,6 +17,8 @@
 	let pitch = $state(DEFAULT_PITCH);
 	let volume = $state(100);
 	let style = $state('bars');
+	let cornerIcon = $state('heart');
+	let imagePulse = $state(true);
 	let preparing = $state(false);
 	let playing = $state(false);
 	let audioError = $state('');
@@ -263,9 +265,13 @@
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
 	}
 
+	function visualSettings() {
+		return { artist, title, style, cornerIcon, imagePulse };
+	}
+
 	async function downloadMp4() {
 		const buffer = audio;
-		const settings = { artist, title, style };
+		const settings = visualSettings();
 		const stem = fileStem;
 		const level = volume / 100;
 		const controller = new AbortController();
@@ -295,7 +301,7 @@
 		const ctx = canvas?.getContext('2d');
 		if (!ctx) return;
 		const buffer = audio;
-		const settings = { image, artist, title, style };
+		const settings = { ...visualSettings(), image };
 		const animate = playing;
 		let frame;
 		function draw() {
@@ -423,6 +429,19 @@
 						<option value="circle">Circle</option>
 						<option value="waveform">Waveform</option>
 					</select>
+				</label>
+				<label class="preview-option">
+					Corner icon
+					<select bind:value={cornerIcon}>
+						<option value="heart">Heart</option>
+						<option value="star">Star</option>
+						<option value="note">Music note</option>
+						<option value="off">Off</option>
+					</select>
+				</label>
+				<label class="pulse-option">
+					<input type="checkbox" bind:checked={imagePulse} />
+					Pulse background image to the beat
 				</label>
 				{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
 			</section>
@@ -636,7 +655,9 @@
 	.transport > button { flex: none; }
 	.track { flex: 1; min-width: 0; padding: 2px 5px; background: #21182c; border: 2px inset #9581a7; color: #bdfac6; font: 11px/1.3 'Courier New', monospace; }
 
-	.preview-option { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px; align-items: center; padding: 2px 4px; }
+	.preview-option { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 8px; align-items: center; padding: 2px 4px; }
+	.pulse-option { display: flex; align-items: center; gap: 7px; padding: 3px 4px; }
+	.pulse-option input { width: 15px; height: 15px; margin: 0; accent-color: #582279; }
 	.source-field { display: grid; min-width: 0; gap: 2px; }
 	.source-row { display: grid; grid-template-columns: minmax(0, 1fr) 8.15rem; align-items: stretch; gap: 5px; }
 	.source-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-content: center; padding: 3px 5px; border: 2px inset #dfd0ec; background: #fbf8ff; font: 11px/1.3 'Courier New', monospace; }
