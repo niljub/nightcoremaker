@@ -318,7 +318,7 @@
 </script>
 
 <svelte:head>
-	<title>Nightcore Maker · Kira’s After Hours</title>
+	<title>Nightcore Maker</title>
 	<meta name="description" content="Adjust a track’s speed and pitch, then export WAV or 1080p MP4. Files stay on your device." />
 </svelte:head>
 
@@ -326,9 +326,9 @@
 
 <div class="browser">
 <header class="site-header">
-	<div class="browser-caption"><span><b aria-hidden="true">♫</b> Kira’s After Hours</span><span class="window-lights" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+	<div class="browser-caption"><span><b aria-hidden="true">♫</b> Nightcore Maker</span><span class="window-lights" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
 	<div class="topbar">
-		<div class="brand"><span>Address</span><code>nightcore://kira/after-hours</code></div>
+		<div class="brand"><span>Address</span><code>nightcore://maker</code></div>
 		<a class="github" href="https://github.com/niljub/nightcoremaker">GitHub <span aria-hidden="true">»</span></a>
 	</div>
 </header>
@@ -338,7 +338,6 @@
 	{#if !studioOpen}
 		<section class="welcome" aria-labelledby="welcome-title">
 			<div class="masthead">
-				<div class="eyebrow"><span aria-hidden="true">◆</span> KIRA’S AFTER HOURS <span aria-hidden="true">◆</span></div>
 				<h1 id="welcome-title">Nightcore <span>Maker</span></h1>
 			</div>
 			<div class="landing-grid">
@@ -352,7 +351,6 @@
 					</div>
 				</aside>
 				<figure class="kira-card">
-					<div class="panel-title">DJ PROFILE</div>
 					<div class="kira-stage">
 						<span class="kira-orbit" aria-hidden="true"></span>
 						<span class="spark spark-one" aria-hidden="true">✦</span>
@@ -360,7 +358,6 @@
 						<span class="spark spark-three" aria-hidden="true">✧</span>
 						<img src={kiraArt} alt="Kira, a purple-haired DJ in silver headphones, holding a pastel CD" width="580" height="860" fetchpriority="high" />
 					</div>
-					<figcaption><strong>Kira</strong><span>★ RESIDENT DJ ★</span></figcaption>
 				</figure>
 				<div class="welcome-inner">
 					<div class="load-bay">
@@ -399,7 +396,7 @@
 	{:else}
 		<div class="studio-banner">
 			<h1 class="studio-heading" bind:this={studioHeading} tabindex="-1">Track editor</h1>
-			<div class="studio-kira" aria-hidden="true"><span>DJ KIRA <b>●</b></span><img src={kiraArt} alt="" width="580" height="860" /></div>
+			<div class="studio-kira" aria-hidden="true"><img src={kiraArt} alt="" width="580" height="860" /></div>
 		</div>
 		<div class="studio">
 			<section class="preview card" aria-labelledby="preview-title">
@@ -581,8 +578,6 @@
 		background-color: #41236f;
 		background-image: var(--stars);
 	}
-	.eyebrow { font: bold 11px/1.4 'Courier New', monospace; letter-spacing: .16em; }
-	.eyebrow span { color: #ffa9de; }
 	.masthead h1 { font: italic 900 clamp(2.35rem, 6.5vw, 4.65rem)/1 'Arial Black', Arial, sans-serif; letter-spacing: -.055em; margin: .2em 0; color: #fff9ff; -webkit-text-stroke: 1px #662c9a; text-shadow: 2px 2px #632b9a, 4px 4px #271047; }
 	.masthead h1 span { color: #ffafe7; }
 	.landing-grid { display: grid; grid-template-columns: minmax(114px, .52fr) minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 9px; padding: 10px; background: #e8def6; }
@@ -604,8 +599,6 @@
 	.spark-one { inset: 11% 13% auto auto; }
 	.spark-two { inset: auto auto 15% 11%; color: #d4fffc; }
 	.spark-three { inset: 24% auto auto 11%; font-size: 1.05rem; }
-	.kira-card figcaption { display: flex; justify-content: space-between; align-items: center; gap: .35em; padding: 4px 8px; background: #fbd7f7; border-top: 1px solid #86508d; font: bold 11px 'Courier New', monospace; }
-	.kira-card figcaption strong { font: bold 17px Tahoma, sans-serif; }
 	.drop-zone { display: flex; width: calc(100% - 14px); margin: 7px; min-height: 154px; flex-direction: column; justify-content: center; align-items: center; gap: 5px; background: #f3e7fc; border: 1px dashed #8353a2; }
 	.drop-zone > * { pointer-events: none; }
 	.drop-zone.dragging, .drop-zone:hover { background: #fbe0fa; border-color: #922668; }
@@ -625,8 +618,7 @@
 	/* Studio: player skin with a recessed display and physical-looking controls. */
 	.studio-banner { display: flex; justify-content: space-between; align-items: center; gap: .45rem; background: var(--titlebar); padding: 4px 7px; color: #fff; }
 	.studio-heading { font-size: 17px; background: none; }
-	.studio-kira { display: flex; align-items: center; gap: .4em; white-space: nowrap; font: bold 10px 'Courier New', monospace; }
-	.studio-kira b { color: #abffc2; }
+	.studio-kira { display: flex; flex: none; }
 	.studio-kira img { width: 35px; height: 32px; object-fit: cover; object-position: center top; background: #532478; border: 1px inset #ddc5fd; }
 	.studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(225px, .62fr); gap: 8px; align-items: start; padding: 7px; background: #b6a8cb; }
 	.card { min-width: 0; border: 2px outset #cfbfe2; background: #ddd2eb; }
@@ -688,7 +680,6 @@
 	@media (max-width: 390px) {
 		.browser-caption, .topbar { font-size: 11px; }
 		.masthead { padding-block: 16px; }
-		.kira-card figcaption { gap: .1em; flex-wrap: wrap; font-size: 10px; }
 		.drop-zone strong { font-size: 12px; }
 		.drop-zone { min-height: 121px; }
 	}
