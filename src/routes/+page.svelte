@@ -344,7 +344,8 @@
 
 <header class="site-header">
 	<div class="shell topbar">
-		<div class="brand">{@render mascot(32)} Nightcore Creator</div>
+		<div class="brand"><span class="brand-mark" aria-hidden="true">♫</span> NIGHTCORE<span class="brand-slash">//</span>CREATOR</div>
+		<span class="network"><span aria-hidden="true">●</span> LOCAL AUDIO CLUB</span>
 		<a class="github" href="https://github.com/niljub/nightcoremaker">
 			<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 				<path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.57.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.15 1.72 1.15 1 1.72 2.64 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.5-.29-5.12-1.25-5.12-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.77 10.77 0 0 1 5.65 0c2.15-1.46 3.1-1.15 3.1-1.15.62 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z" />
@@ -358,35 +359,50 @@
 	<input type="file" accept="audio/*,.mp3,.wav" bind:this={audioInput} onchange={chooseAudio} hidden />
 	{#if !studioOpen}
 		<section class="welcome" aria-labelledby="welcome-title">
-			{@render mascot(120)}
-			<h1 id="welcome-title">Make it <span>nightcore.</span></h1>
-			<p>Remix a song and give it a video of its own.</p>
-			<button
-				class={['drop-zone', { dragging }]}
-				bind:this={dropButton}
-				aria-label="Choose an audio file or drop a song here"
-				aria-describedby="drop-hint"
-				onclick={() => audioInput.click()}
-				ondragleave={() => (dragging = false)}
-			>
-				<span class="drop-icon" aria-hidden="true">
-					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-						<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />
-					</svg>
-				</span>
-				<strong>Drop a song here</strong>
-				<span class="browse">or browse files</span>
-				<span id="drop-hint">MP3, WAV or other supported audio</span>
-			</button>
-			<p role="status">{preparing ? 'Preparing audio…' : ''}</p>
-			{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
+			<div class="window-bar"><span>♫ &nbsp; NIGHTCORE CREATOR.EXE</span><span class="window-lights" aria-hidden="true">_ ▫ ×</span></div>
+			<div class="welcome-inner">
+				<div class="welcome-copy">
+					<p class="eyebrow"><span aria-hidden="true">✦</span> THE NIGHT SHIFT / VOL. 01</p>
+					<h1 id="welcome-title">Make it<br /><span>nightcore.</span></h1>
+					<p>Speed it up. Pitch it up. Give your track its own video.</p>
+				</div>
+				<div class="disc-art" aria-hidden="true">
+					<span class="spark spark-one">✦</span>
+					<span class="spark spark-two">✧</span>
+					<span class="spark spark-three">✦</span>
+					<div class="disc">{@render mascot(146)}</div>
+					<span class="disc-label">TRANCE ★ EDITION</span>
+				</div>
+			</div>
+			<div class="load-bay">
+				<button
+					class={['drop-zone', { dragging }]}
+					bind:this={dropButton}
+					aria-label="Choose an audio file or drop a song here"
+					aria-describedby="drop-hint"
+					onclick={() => audioInput.click()}
+					ondragleave={() => (dragging = false)}
+				>
+					<span class="drop-icon" aria-hidden="true">
+						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />
+						</svg>
+					</span>
+					<strong>Drop a song here</strong>
+					<span class="browse">Browse files <span aria-hidden="true">»</span></span>
+					<span id="drop-hint">MP3, WAV or other supported audio</span>
+				</button>
+				<p role="status">{preparing ? 'Preparing audio…' : ''}</p>
+				{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
+			</div>
+			<div class="status-strip"><span><span aria-hidden="true">●</span> NO UPLOADS</span><span>WAV / MP4 EXPORT</span></div>
 		</section>
 	{:else}
-		<h1 class="studio-heading" bind:this={studioHeading} tabindex="-1">Your studio</h1>
+		<h1 class="studio-heading" bind:this={studioHeading} tabindex="-1"><span class="eyebrow">TRACK EDITOR / 01</span> Your studio</h1>
 		<div class="studio">
 			<section class="preview card" aria-labelledby="preview-title">
 				<div class="preview-heading">
-					<h2 id="preview-title">Video preview</h2>
+					<h2 id="preview-title"><span aria-hidden="true">▣</span> Video preview</h2>
 					<span class="badge">16:9</span>
 				</div>
 				<canvas bind:this={canvas} width="1280" height="720" aria-label="16:9 video preview">
@@ -394,7 +410,7 @@
 				</canvas>
 				<div class="transport">
 					<button class="play" disabled={!audio || (preparing && !playing)} onclick={togglePlayback}>
-						<span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
+						<span aria-hidden="true">{playing ? 'Ⅱ' : '▶︎'}</span>
 						{playing ? 'Pause' : 'Play'}
 					</button>
 					<div class="track">
@@ -408,7 +424,7 @@
 
 			<aside class="card panel" aria-label="Studio controls">
 				<section aria-labelledby="sound-title">
-					<h2 id="sound-title">Sound</h2>
+					<h2 id="sound-title"><span aria-hidden="true">01 /</span> Sound</h2>
 					<div class="slider">
 						<div><label for="speed">Speed</label> <output for="speed">{rate.toFixed(2)}×</output></div>
 						<input
@@ -464,7 +480,7 @@
 				</section>
 
 				<section aria-labelledby="look-title">
-					<h2 id="look-title">Look</h2>
+					<h2 id="look-title"><span aria-hidden="true">02 /</span> Look</h2>
 					<label>
 						Background image
 						<input type="file" accept="image/*" onchange={loadImage} />
@@ -485,7 +501,7 @@
 				</section>
 
 				<section aria-labelledby="export-title">
-					<h2 id="export-title">Export</h2>
+					<h2 id="export-title"><span aria-hidden="true">03 /</span> Export</h2>
 					<p>1080p video or WAV audio.</p>
 					<div class="actions">
 						<button class="primary" disabled={!audio || preparing || exportProgress !== null} onclick={downloadMp4}>
@@ -510,7 +526,7 @@
 
 <footer class="site-footer">
 	<div class="shell footer-content">
-		<p>Nightcore Creator by <a href="https://github.com/niljub">niljub</a>. Files stay on your device.</p>
+		<p><span class="footer-badge" aria-hidden="true">Y2K FM</span> Nightcore Creator by <a href="https://github.com/niljub">niljub</a>. Files stay on your device.</p>
 		<p>Audio by <a href="https://github.com/cutterbl/SoundTouchJS">SoundTouchJS Core</a> · <a href="https://www.mozilla.org/MPL/2.0/">MPL-2.0</a> · <a href="https://www.npmjs.com/package/@soundtouchjs/core/v/2.1.1">Source</a></p>
 	</div>
 </footer>
@@ -589,35 +605,8 @@
 		padding-block: 2rem 3rem;
 	}
 
-	.welcome {
-		max-width: 39rem;
-		margin: clamp(0rem, 8vh - 2rem, 3.25rem) auto 0;
-		text-align: center;
-	}
-
-	.welcome > svg {
-		width: clamp(6rem, 22vw, 7.5rem);
-		height: auto;
-	}
-
-	.welcome > p:not(:empty) {
-		margin-top: 0.6rem;
-	}
-
 	h1, h2, p {
 		margin: 0;
-	}
-
-	.welcome h1 {
-		margin-top: 0.6rem;
-		font-size: clamp(2.25rem, 7vw, 3.65rem);
-		font-weight: 800;
-		line-height: 1.08;
-		letter-spacing: -0.05em;
-	}
-
-	h1 span {
-		color: var(--pink);
 	}
 
 	p {
@@ -937,5 +926,214 @@
 			gap: 0.3rem;
 			padding-block: 0.8rem;
 		}
+	}
+
+	/* A fan shrine and a media player, without fake controls or autoplay. */
+	:global(body) {
+		--pink: #ffa1e7;
+		--lilac: #cabaff;
+		--muted: #c9c4e7;
+		--border: #5b5282;
+		--surface: #181633;
+		--ice: #a4ffef;
+		--mono: 'Lucida Console', 'Courier New', monospace;
+		background-color: #100e2a;
+		background-image:
+			radial-gradient(circle at 15% 11%, #454073 1px, transparent 1.5px),
+			radial-gradient(circle at 70% 50%, #785989 1px, transparent 1.5px),
+			radial-gradient(ellipse at 50% 20%, #282252 0%, transparent 65%);
+		background-size: 41px 43px, 71px 63px, 100% 100%;
+		color: #faf4ff;
+		font-family: Tahoma, Verdana, sans-serif;
+	}
+
+	.site-header, .site-footer { background: #100d25; }
+	.site-header { box-shadow: 0 2px #33244e, 0 4px #0e0b22; }
+	.topbar { min-height: 3.5rem; }
+	.brand, .network, .window-bar, .status-strip, .disc-label, .eyebrow, .footer-badge {
+		font-family: var(--mono);
+		letter-spacing: 0.06em;
+	}
+	.brand { gap: 0.28rem; white-space: nowrap; }
+	.brand-mark {
+		display: grid;
+		width: 1.8rem;
+		height: 1.8rem;
+		place-items: center;
+		margin-right: 0.3rem;
+		border: 1px solid #feaeed;
+		background: linear-gradient(#eea3ef, #8b5bd1);
+		color: #210f40;
+		box-shadow: inset 0 0 0 2px #522d83;
+	}
+	.brand-slash { color: var(--pink); }
+	.network { color: var(--muted); font-size: 0.7rem; }
+	.network span, .status-strip span span { color: var(--ice); }
+	.github, .card, .badge, canvas, input[type='file'], input[type='text'], select, button {
+		border-radius: 0;
+	}
+	.github { background: #251d48; box-shadow: inset 0 1px #605481; }
+	main { padding-block: clamp(2.1rem, 8vh, 5rem) 3rem; }
+	.welcome {
+		max-width: 62rem;
+		margin: 0 auto;
+		border: 1px solid #a48ac9;
+		background: var(--surface);
+		text-align: left;
+		box-shadow: 4px 4px #080718, 8px 8px #332555;
+	}
+	.window-bar, .status-strip {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.48rem 0.75rem;
+		font-size: 0.73rem;
+		font-weight: 700;
+	}
+	.window-bar {
+		color: #1e1036;
+		background: linear-gradient(#e9d8ff, #ac9ce6 48%, #9e86d4 52%, #cb9cdc);
+		border-bottom: 1px solid #e6bef2;
+	}
+	.window-lights { white-space: nowrap; }
+	.welcome-inner {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(9rem, 26vw, 19rem);
+		align-items: center;
+		gap: 1rem;
+		padding: clamp(1.2rem, 4vw, 3.2rem);
+		background:
+			repeating-linear-gradient(0deg, #19153355 0 1px, transparent 1px 5px),
+			radial-gradient(ellipse at 85% 50%, #542d78 0%, transparent 54%),
+			linear-gradient(115deg, #181536, #241a49 62%, #181334);
+	}
+	.eyebrow {
+		color: var(--ice);
+		font-size: clamp(0.65rem, 1.7vw, 0.83rem);
+		font-weight: 700;
+	}
+	.welcome h1 {
+		font: 900 clamp(2.65rem, 7.6vw, 6.25rem)/0.88 Arial, sans-serif;
+		letter-spacing: -0.07em;
+		text-transform: uppercase;
+		margin: 0.25em 0;
+		text-shadow: 0.045em 0.045em #4b3b87;
+	}
+	.welcome h1 span { color: var(--pink); text-shadow: 0.045em 0.045em #753e8b; }
+	.welcome-copy > p:last-child { max-width: 30rem; font-size: clamp(0.85rem, 2.4vw, 1.05rem); }
+	.disc-art { position: relative; display: grid; justify-items: center; gap: 0.8rem; }
+	.disc {
+		display: grid;
+		place-items: center;
+		width: min(100%, 16rem);
+		aspect-ratio: 1;
+		border-radius: 50%;
+		border: 1px solid #f6c6ff;
+		background:
+			repeating-radial-gradient(circle, transparent 0 6px, #2b155a70 7px 8px),
+			conic-gradient(from 25deg, #534284, #eac5fa, #7261ab, #a4fff3, #62478e, #f8aeed, #534284);
+		box-shadow: 0 0 0 5px #140b2e, 0 0 0 6px #ad8bc7, 0 0 2rem #e8aaf548;
+	}
+	.disc svg { width: 65%; height: auto; filter: drop-shadow(0 0 4px #1c1334); }
+	.disc-label {
+		padding: 0.18rem 0.45rem;
+		background: #2f1e57;
+		border: 1px solid #9a7bbb;
+		color: #f9d1ff;
+		font-size: 0.72rem;
+		white-space: nowrap;
+	}
+	.spark { position: absolute; color: #fee1ff; text-shadow: 0 0 0.6em #dba3ff; }
+	.spark-one { top: -0.35em; right: 3%; font-size: 2rem; }
+	.spark-two { bottom: 1.15em; left: 3%; font-size: 1.45rem; color: var(--ice); }
+	.spark-three { top: 26%; left: -1%; font-size: 1rem; }
+	.load-bay { border-top: 1px solid var(--border); padding: 1rem clamp(1rem, 4vw, 2.1rem); }
+	.load-bay > p:not(:empty) { margin-top: 0.6rem; }
+	.drop-zone {
+		position: relative;
+		min-height: 8.25rem;
+		gap: 0.22rem;
+		margin: 0;
+		padding: 0.8rem;
+		border-color: #a49ada;
+		background: #100e27;
+		box-shadow: inset 0 0 0 4px #241e45;
+	}
+	.drop-zone:hover, .drop-zone.dragging { background: #20183d; }
+	.drop-zone strong { letter-spacing: 0.015em; }
+	.drop-icon {
+		width: 1.95rem;
+		height: 1.95rem;
+		margin: 0;
+		border-radius: 0;
+		color: var(--ice);
+		background: #241e45;
+	}
+	.drop-icon svg { width: 1.06rem; height: auto; }
+	.browse { font-size: 0.85rem; }
+	#drop-hint { margin-top: 0.15rem; }
+	.status-strip {
+		border-top: 1px solid var(--border);
+		background: #100e27;
+		color: var(--muted);
+		font-size: 0.68rem;
+	}
+	.studio-heading .eyebrow { display: block; margin-bottom: 0.35rem; color: var(--ice); }
+	.card { box-shadow: 3px 3px #0b081b; }
+	.preview-heading, .panel h2 {
+		padding: 0.35rem 0.55rem;
+		border: 1px solid #8976b4;
+		background: linear-gradient(#392862, #2b204e);
+		font-family: var(--mono);
+	}
+	.preview-heading h2 span, .panel h2 span { color: var(--pink); }
+	canvas { outline: 1px solid #09071c; }
+	.transport {
+		border: 1px solid var(--border);
+		padding: 0.5rem;
+		background: #100e27;
+	}
+	.track .track-name, output, .badge { font-family: var(--mono); color: var(--ice); }
+	.badge { white-space: nowrap; }
+	button:not(.drop-zone) { box-shadow: inset 0 1px #ffffff30, inset 0 -2px #100f295c; }
+	.primary, .play {
+		border-color: #ffc9f0;
+		background: linear-gradient(#ffd2f1, #ed99d7);
+	}
+	.primary:not(:disabled):hover, .play:not(:disabled):hover { background: #ffd5f4; }
+	button:disabled { border-color: var(--border); }
+	input[type='text'], input[type='file'], select { background: #110f28; }
+	input::file-selector-button { border-radius: 0; }
+	input[type='range'] { --track: linear-gradient(90deg, #eca0e0 var(--fill), #5e527e var(--fill)); }
+	input[type='range']::-webkit-slider-thumb { border-radius: 1px; border: 1px solid #e9cdff; background: #b6a1e2; }
+	input[type='range']::-moz-range-thumb { border-radius: 1px; border: 1px solid #e9cdff; background: #b6a1e2; }
+	.footer-badge {
+		display: inline-block;
+		margin-right: 0.35rem;
+		padding: 0.035rem 0.35rem;
+		border: 1px solid #8e6ab1;
+		background: #362256;
+		color: #fee4fc;
+	}
+	@media (max-width: 36rem) {
+		.network { display: none; }
+		.welcome-inner { grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 27%); gap: 0.55rem; }
+		.welcome h1 { font-size: clamp(1.85rem, 8.6vw, 3.1rem); }
+		.disc-label { display: none; }
+		.spark-one { font-size: 1.3rem; }
+		.spark-two { bottom: -0.55rem; font-size: 1.1rem; }
+		.transport { flex-wrap: wrap; }
+		.track { flex: 1 1 6rem; }
+	}
+
+	@media (max-width: 22rem) {
+		.topbar { gap: 0.45rem; }
+		.brand, .github { font-size: 0.72rem; }
+		.brand-mark { width: 1.45rem; height: 1.45rem; margin-right: 0.15rem; }
+		.github { padding-inline: 0.45rem; }
+		.welcome h1 { font-size: 1.7rem; }
 	}
 </style>
