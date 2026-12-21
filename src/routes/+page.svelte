@@ -327,10 +327,6 @@
 <div class="browser">
 <header class="site-header">
 	<div class="browser-caption"><span><b aria-hidden="true">♫</b> Nightcore Maker</span><span class="window-lights" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
-	<div class="topbar">
-		<div class="brand"><span>Address</span><code>nightcore://maker</code></div>
-		<a class="github" href="https://github.com/niljub/nightcoremaker">GitHub <span aria-hidden="true">»</span></a>
-	</div>
 </header>
 
 <main class="shell">
@@ -396,7 +392,6 @@
 	{:else}
 		<div class="studio-banner">
 			<h1 class="studio-heading" bind:this={studioHeading} tabindex="-1">Track editor</h1>
-			<div class="studio-kira" aria-hidden="true"><img src={kiraArt} alt="" width="580" height="860" /></div>
 		</div>
 		<div class="studio">
 			<section class="preview card" aria-labelledby="preview-title">
@@ -413,7 +408,7 @@
 						{playing ? 'Pause' : 'Play'}
 					</button>
 					<div class="track">
-						<p class="track-name">{fileStem}</p>
+						<p class="track-name" title={fileStem}>{fileStem}</p>
 						<p role="status">{preparing ? 'Preparing audio…' : audio ? 'Track ready' : 'Choose another audio file'}</p>
 					</div>
 					<button class="change" onclick={() => audioInput.click()}>Change song</button>
@@ -521,7 +516,7 @@
 
 <footer class="site-footer">
 	<div class="shell footer-content">
-		<p><span class="footer-badge" aria-hidden="true">♫</span> Nightcore Maker by <a href="https://github.com/niljub">niljub</a></p>
+		<p><span class="footer-badge" aria-hidden="true">♫</span> Nightcore Maker by <a href="https://github.com/niljub">niljub</a> · <a href="https://github.com/niljub/nightcoremaker">GitHub</a></p>
 		<p>Audio by <a href="https://github.com/cutterbl/SoundTouchJS">SoundTouchJS Core</a> · <a href="https://www.mozilla.org/MPL/2.0/">MPL-2.0</a> · <a href="https://www.npmjs.com/package/@soundtouchjs/core/v/2.1.1">Source</a></p>
 	</div>
 </footer>
@@ -566,10 +561,7 @@
 	.browser-caption b { color: #4a2265; background: #e8dbff; padding: 0 .23em; text-shadow: none; }
 	.window-lights { display: inline-flex; gap: 2px; flex: none; }
 	.window-lights i { width: 15px; text-align: center; font: bold 12px/14px Arial, sans-serif; color: #2c1844; background: var(--chrome); border: 1px outset #e2d6f5; text-shadow: none; }
-	.topbar, .footer-content { display: flex; align-items: center; justify-content: space-between; gap: .45rem 1rem; padding: 5px 7px; }
-	.brand { display: flex; flex: 1; align-items: center; gap: .5rem; min-width: 0; }
-	.brand code { min-width: 0; flex: 1; padding: 1px 6px; background: #fbf8ff; border: 2px inset #e2d3f0; overflow-wrap: anywhere; }
-	.github { flex: none; font-weight: bold; }
+	.footer-content { display: flex; align-items: center; justify-content: space-between; gap: .45rem 1rem; padding: 5px 7px; }
 	main.shell { border: 2px inset #dfd1f6; background: #ede5fa; }
 	.masthead {
 		padding: 22px 10px 24px;
@@ -618,16 +610,15 @@
 	/* Studio: player skin with a recessed display and physical-looking controls. */
 	.studio-banner { display: flex; justify-content: space-between; align-items: center; gap: .45rem; background: var(--titlebar); padding: 4px 7px; color: #fff; }
 	.studio-heading { font-size: 17px; background: none; }
-	.studio-kira { display: flex; flex: none; }
-	.studio-kira img { width: 35px; height: 32px; object-fit: cover; object-position: center top; background: #532478; border: 1px inset #ddc5fd; }
 	.studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(225px, .62fr); gap: 8px; align-items: start; padding: 7px; background: #b6a8cb; }
 	.card { min-width: 0; border: 2px outset #cfbfe2; background: #ddd2eb; }
-	.preview { display: grid; gap: 6px; padding: 4px; }
+	.preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 4px; }
 	.preview-heading, .panel h2 { font-size: 13px; padding: 3px 5px; }
 	.preview-heading, .transport, .slider > div { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 	.badge { color: #fff; font: 12px 'Courier New', monospace; white-space: nowrap; }
 	canvas { box-sizing: border-box; display: block; border: 3px inset #987fae; width: 100%; height: auto; background: #190f29; }
-	.transport { background: #a898be; padding: 4px; }
+	.transport { min-width: 0; background: #a898be; padding: 4px; }
+	.transport > button { flex: none; }
 	.track { flex: 1; min-width: 0; padding: 2px 5px; background: #21182c; border: 2px inset #9581a7; color: #bdfac6; font: 11px/1.3 'Courier New', monospace; }
 	.track-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold; }
 	.panel section { display: grid; gap: 5px; padding: 4px 5px 7px; }
@@ -678,7 +669,7 @@
 		.studio { grid-template-columns: minmax(0, 1fr); }
 	}
 	@media (max-width: 390px) {
-		.browser-caption, .topbar { font-size: 11px; }
+		.browser-caption { font-size: 11px; }
 		.masthead { padding-block: 16px; }
 		.drop-zone strong { font-size: 12px; }
 		.drop-zone { min-height: 121px; }
