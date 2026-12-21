@@ -1,7 +1,7 @@
 <script>
 	import { onMount, tick } from 'svelte';
 	import { base } from '$app/paths';
-	const kiraArt = base + '/kira-01.svg';
+	const kiraArt = base + '/kira-cel.svg';
 	import { encodeWav, renderAudio } from '$lib/audio.js';
 	import { paintFrame, renderFrame } from '$lib/frames.js';
 
@@ -361,7 +361,7 @@
 						<span class="spark spark-one" aria-hidden="true">✦</span>
 						<span class="spark spark-two" aria-hidden="true">✶</span>
 						<span class="spark spark-three" aria-hidden="true">✧</span>
-						<img src={kiraArt} alt="Kira, a purple-haired DJ in silver headphones, holding an iridescent CD" width="580" height="860" fetchpriority="high" />
+						<img src={kiraArt} alt="Kira, a purple-haired DJ in silver headphones, holding a pastel CD" width="580" height="860" fetchpriority="high" />
 					</div>
 					<figcaption><strong>Kira</strong><span>★ RESIDENT DJ ★</span></figcaption>
 				</figure>
@@ -436,7 +436,7 @@
 							max="1.5"
 							step="0.01"
 							value={rate}
-							style:--fill={`${(rate - 1) * 200}%`}
+
 							oninput={(event) => {
 								rate = event.currentTarget.valueAsNumber;
 								queueAudioRender();
@@ -453,7 +453,7 @@
 							step="0.01"
 							value={pitch}
 							aria-valuetext={`${pitch.toFixed(2)} semitones`}
-							style:--fill={`${(pitch + 12) / 24 * 100}%`}
+
 							oninput={(event) => {
 								pitch = event.currentTarget.valueAsNumber;
 								queueAudioRender();
@@ -472,7 +472,7 @@
 							min="0"
 							max="100"
 							value={volume}
-							style:--fill={`${volume}%`}
+
 							oninput={(event) => {
 								volume = event.currentTarget.valueAsNumber;
 								if (gain) gain.gain.value = volume / 100;
@@ -539,15 +539,13 @@
 		--ink: #190e3c;
 		--bevel: #55416d;
 		--chrome: #d7cded;
-		--titlebar: linear-gradient(90deg, #451379 0%, #7534a7 58%, #b05aa6 100%);
-		--dots: radial-gradient(circle, #c0a3f4 1px, transparent 1.4px);
+		--titlebar: #582279;
+		--stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='61' height='49' viewBox='0 0 61 49'%3E%3Cpath fill='%237954a7' d='M4 8h1v1H4zm32 26h1v1h-1zm15-27h1v1h-1zM14 39h1v1h-1z'/%3E%3Cpath fill='%23be9de4' d='M21 19h1v1h-1zm29 18h1v1h-1z'/%3E%3Cpath fill='%23d1b3f4' d='M7 25h1v2h2v1H8v2H7v-2H5v-1h2z'/%3E%3C/svg%3E");
 		margin: 0;
 		min-width: 0;
 		min-height: 100vh;
 		background-color: #1d0f3f;
-		background-image: radial-gradient(circle, #8261a8 1px, transparent 1.4px), radial-gradient(circle, #dfb2fa 1px, transparent 1.5px), repeating-linear-gradient(45deg, #221348 0 1px, transparent 1px 5px);
-		background-size: 41px 41px, 71px 71px, auto;
-		background-position: 0 0, 19px 25px, 0 0;
+		background-image: var(--stars);
 		color: var(--ink);
 		font: 13px/1.45 Verdana, Geneva, sans-serif;
 	}
@@ -585,8 +583,7 @@
 		text-align: center;
 		color: #fff;
 		background-color: #41236f;
-		background-image: var(--dots), radial-gradient(ellipse at 48% 150%, #c24da9, transparent 68%), repeating-linear-gradient(0deg,#1d09452b 0 1px,transparent 1px 4px);
-		background-size: 19px 19px, auto, auto;
+		background-image: var(--stars);
 	}
 	.eyebrow { font: bold 11px/1.4 'Courier New', monospace; letter-spacing: .16em; }
 	.eyebrow span { color: #ffa9de; }
@@ -595,7 +592,7 @@
 	.masthead p { font-size: 12px; color: #fff; }
 	.news-strip { display: flex; gap: .8em; align-items: center; padding: 4px 9px; background: #220c45; border-block: 1px solid #fc9ee0; color: #eeceff; font: bold 12px/1.35 'Courier New', monospace; }
 	.news-strip span:first-child { color: #ffe06c; white-space: nowrap; }
-	.landing-grid { display: grid; grid-template-columns: minmax(114px, .52fr) minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 9px; padding: 10px; background: repeating-linear-gradient(135deg,#e9e0fa 0 5px,#e6dbf8 5px 10px); }
+	.landing-grid { display: grid; grid-template-columns: minmax(114px, .52fr) minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 9px; padding: 10px; background: #e8def6; }
 	.notice, .kira-card, .load-bay, .steps { border: 1px solid var(--bevel); background: #f9f3ff; box-shadow: 2px 2px #c5b3e1; min-width: 0; }
 	.panel-title { display: flex; justify-content: space-between; align-items: center; gap: .25em; font-size: 12px; padding: 4px 6px; }
 	.notice dl { padding: .5em; }
@@ -609,9 +606,8 @@
 	.badge-html b { background: #b6ecfb; color: #211a5c; }
 	.badge-audio { background: #36174f; }
 	.badge-audio b { background: #ec9fcd; color: #321143; font-size: 15px; }
-	.kira-stage { position: relative; display: grid; place-items: center; isolation: isolate; overflow: hidden; min-height: 335px; background: radial-gradient(circle at 50% 48%, #b779c4 0%, #7046a5 37%, #27114e 80%); }
-	.kira-stage::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--dots) 0 0 / 17px 17px, repeating-linear-gradient(0deg, #160b2c25 0 1px, #0000 1px 3px); }
-	.kira-orbit { position: absolute; z-index: -1; width: 81%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #f6dbff; background: radial-gradient(circle, #3b245c 0 8%, #d2a3e4 9% 9.5%, transparent 10%), repeating-radial-gradient(circle, #fff5 0 1px, transparent 1px 7px), conic-gradient(#d08aef, #c1e9fa, #efb4c9, #887ad3, #cdf8e2, #d08aef); box-shadow: 0 0 0 4px #dfc5ff30; }
+	.kira-stage { position: relative; display: grid; place-items: center; isolation: isolate; overflow: hidden; min-height: 335px; background: #39215f var(--stars); }
+	.kira-orbit { position: absolute; z-index: -1; width: 81%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #f6dbff; background: #cabbef url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23efd2ed' d='M50 50 0 0h100z'/%3E%3Cpath fill='%23a7d9de' d='M50 50 100 0v100z'/%3E%3Cpath fill='%23f8d4a9' d='M50 50 100 100H0z'/%3E%3Ccircle cx='50' cy='50' r='46' fill='none' stroke='%23ffffff' stroke-width='.35'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='%23ffffff' stroke-width='.35'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%2339215f' stroke='%23ffffff' stroke-width='.7'/%3E%3C/svg%3E") center / cover; box-shadow: 0 0 0 4px #604582; }
 	.kira-stage img { display: block; position: relative; width: min(69%, 244px); height: auto; filter: drop-shadow(4px 3px 0 #361b66); }
 	.spark { position: absolute; color: #ffeffe; font-size: 1.6rem; text-shadow: 2px 2px #9f48af; }
 	.spark-one { inset: 11% 13% auto auto; }
@@ -622,9 +618,9 @@
 	.drop-zone { display: flex; width: calc(100% - 14px); margin: 7px; min-height: 154px; flex-direction: column; justify-content: center; align-items: center; gap: 5px; background: #f3e7fc; border: 1px dashed #8353a2; }
 	.drop-zone > * { pointer-events: none; }
 	.drop-zone.dragging, .drop-zone:hover { background: #fbe0fa; border-color: #922668; }
-	.drop-icon { display: grid; place-items: center; width: 34px; height: 32px; border: 2px outset #f7e8ff; color: #4e256d; background: linear-gradient(#fdf1ff,#d3b3f2); }
+	.drop-icon { display: grid; place-items: center; width: 34px; height: 32px; border: 2px outset #f7e8ff; color: #4e256d; background: #ddc9f3; }
 	.drop-zone strong { font-size: 15px; }
-	.browse { display: inline-block; padding: 3px 8px; background: linear-gradient(#fef8ff,#d6c1ed); border: 2px outset #e4caf7; color: #381e93; text-decoration: underline; }
+	.browse { display: inline-block; padding: 3px 8px; background: #e4d3f3; border: 2px outset #e4caf7; color: #381e93; text-decoration: underline; }
 	#drop-hint { font-size: 10px; }
 	.load-bay > p:not(:empty) { padding: 0 7px 7px; }
 	.steps { margin: 8px 0 0; padding: 5px 8px; list-style: none; font: 12px/1.65 Tahoma, sans-serif; }
@@ -662,17 +658,18 @@
 	input[type='file'], input[type='text'], select { background: #fbf8ff; border: 2px inset #dfd0ec; }
 	input[type='file'] { font-size: 11px; }
 	input::file-selector-button { border: 2px outset #f1e2fd; background: #dfcdf6; color: var(--ink); margin-right: 5px; padding: 2px 5px; }
-	input[type='range'] { display: block; appearance: none; width: 100%; height: 25px; margin: 0; background: transparent; cursor: pointer; --track: linear-gradient(90deg, #934aa8 var(--fill), #bfb0d0 var(--fill)); }
-	input[type='range']::-webkit-slider-runnable-track { box-sizing: border-box; height: 8px; border: 1px inset #b3a0c5; background: var(--track); }
-	input[type='range']::-moz-range-track { box-sizing: border-box; height: 8px; border: 1px inset #b3a0c5; background: var(--track); }
-	input[type='range']::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: 15px; height: 18px; margin-top: -6px; border: 2px outset #eadff8; border-radius: 0; background: repeating-linear-gradient(90deg, #daccf0 0 2px, #bba8d5 2px 4px); }
-	input[type='range']::-moz-range-thumb { box-sizing: border-box; width: 15px; height: 18px; border: 2px outset #eadff8; border-radius: 0; background: repeating-linear-gradient(90deg, #daccf0 0 2px, #bba8d5 2px 4px); }
+	input[type='range'] { display: block; appearance: none; width: 100%; height: 25px; margin: 0; background: transparent; cursor: pointer; }
+	input[type='range']::-webkit-slider-runnable-track { box-sizing: border-box; height: 8px; border: 1px inset #b3a0c5; background: #9e8ab7; }
+	input[type='range']::-moz-range-track { box-sizing: border-box; height: 8px; border: 1px inset #b3a0c5; background: #9e8ab7; }
+	input[type='range']::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: 15px; height: 18px; margin-top: -6px; border: 2px outset #eadff8; border-radius: 0; background: #dac8ec; }
+	input[type='range']::-moz-range-thumb { box-sizing: border-box; width: 15px; height: 18px; border: 2px outset #eadff8; border-radius: 0; background: #dac8ec; }
 	.actions { display: flex; flex-wrap: wrap; gap: 4px; }
-	button { border: 2px outset #f0e1fc; background: linear-gradient(#f9f0ff,#c7b5df); font-weight: bold; }
+	button { border: 2px outset #f0e1fc; background: #e4d5f3; font-weight: bold; }
 	button:not(:disabled), select { cursor: pointer; }
 	button:not(:disabled):hover { background-color: #f8d7f0; }
+	.drop-zone:hover, .drop-zone.dragging { background-color: #fbe0fa; }
 	button:not(:disabled):active { border-style: inset; }
-	.primary, .play { background: linear-gradient(#fbe3fb,#e3a9dc); }
+	.primary, .play { background: #f1b6df; }
 	.play { min-width: 64px; }
 	.classic { justify-self: start; }
 	.change { white-space: nowrap; }
