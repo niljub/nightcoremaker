@@ -318,15 +318,15 @@
 </script>
 
 <svelte:head>
-	<title>Nightcore Creator</title>
-	<meta name="description" content="Turn a local track into a nightcore remix and make a video for it, right in your browser." />
+	<title>Nightcore Maker · Kira’s After Hours</title>
+	<meta name="description" content="Adjust a track’s speed and pitch, then export WAV or 1080p MP4. Files stay on your device." />
 </svelte:head>
 
 <svelte:window ondragover={dragAudio} ondrop={dropAudio} />
 
 <div class="browser">
 <header class="site-header">
-	<div class="browser-caption"><span><b aria-hidden="true">♫</b> Kira’s After Hours - Internet Night Explorer</span><span class="window-lights" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+	<div class="browser-caption"><span><b aria-hidden="true">♫</b> Kira’s After Hours</span><span class="window-lights" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
 	<div class="topbar">
 		<div class="brand"><span>Address</span><code>nightcore://kira/after-hours</code></div>
 		<a class="github" href="https://github.com/niljub/nightcoremaker">GitHub <span aria-hidden="true">»</span></a>
@@ -339,23 +339,20 @@
 		<section class="welcome" aria-labelledby="welcome-title">
 			<div class="masthead">
 				<div class="eyebrow"><span aria-hidden="true">◆</span> KIRA’S AFTER HOURS <span aria-hidden="true">◆</span></div>
-				<h1 id="welcome-title">Make it <span>nightcore.</span></h1>
-				<p>Speed up a song, pitch it up, and make it your own.</p>
+				<h1 id="welcome-title">Nightcore <span>Maker</span></h1>
 			</div>
-			<div class="news-strip"><span>★ ON AIR</span><span>Welcome to Kira’s corner of the web!</span></div>
 			<div class="landing-grid">
 				<aside class="noticeboard" aria-label="About the site">
 					<div class="notice">
-						<h2 class="panel-title">Site info</h2>
-						<dl><dt>HOST</dt><dd>Kira</dd><dt>GENRE</dt><dd>Nightcore</dd><dt>FILES</dt><dd>Stay on your device</dd></dl>
+						<h2 class="panel-title">File info</h2>
+						<dl><dt>EXPORT</dt><dd>WAV / 1080p MP4</dd><dt>PRIVACY</dt><dd>Files stay on your device</dd></dl>
 					</div>
 					<div class="stickers" aria-label="Site badges">
-						<span class="microbadge badge-html"><b>HTML</b><span>POWERED</span></span>
 						<span class="microbadge badge-audio"><b>♫</b><span>HEADPHONES<br />RECOMMENDED</span></span>
 					</div>
 				</aside>
 				<figure class="kira-card">
-					<div class="panel-title">DJ PROFILE <span aria-hidden="true">[01]</span></div>
+					<div class="panel-title">DJ PROFILE</div>
 					<div class="kira-stage">
 						<span class="kira-orbit" aria-hidden="true"></span>
 						<span class="spark spark-one" aria-hidden="true">✦</span>
@@ -367,7 +364,7 @@
 				</figure>
 				<div class="welcome-inner">
 					<div class="load-bay">
-						<h2 class="panel-title">01 / Open a song</h2>
+						<h2 class="panel-title">Open a track</h2>
 						<button
 							class={['drop-zone', { dragging }]}
 							bind:this={dropButton}
@@ -383,22 +380,17 @@
 							</span>
 							<strong>Drop a song here</strong>
 							<span class="browse">Browse files… <span aria-hidden="true">»</span></span>
-							<span id="drop-hint">MP3, WAV or other supported audio</span>
+							<span id="drop-hint">MP3, WAV and other audio</span>
 						</button>
 						<p role="status">{preparing ? 'Preparing audio…' : ''}</p>
 						{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
 					</div>
-					<ol class="steps" aria-label="How it works">
-						<li><span>01</span> Pick a song</li>
-						<li><span>02</span> Tune the mix</li>
-						<li><span>03</span> Export</li>
-					</ol>
 				</div>
 			</div>
 		</section>
 	{:else}
 		<div class="studio-banner">
-			<h1 class="studio-heading" bind:this={studioHeading} tabindex="-1"><span class="eyebrow">KIRA’S AFTER HOURS / TRACK EDITOR</span> Your studio</h1>
+			<h1 class="studio-heading" bind:this={studioHeading} tabindex="-1">Track editor</h1>
 			<div class="studio-kira" aria-hidden="true"><span>DJ KIRA <b>●</b></span><img src={kiraArt} alt="" width="580" height="860" /></div>
 		</div>
 		<div class="studio">
@@ -436,7 +428,6 @@
 							max="1.5"
 							step="0.01"
 							value={rate}
-
 							oninput={(event) => {
 								rate = event.currentTarget.valueAsNumber;
 								queueAudioRender();
@@ -453,7 +444,6 @@
 							step="0.01"
 							value={pitch}
 							aria-valuetext={`${pitch.toFixed(2)} semitones`}
-
 							oninput={(event) => {
 								pitch = event.currentTarget.valueAsNumber;
 								queueAudioRender();
@@ -472,7 +462,6 @@
 							min="0"
 							max="100"
 							value={volume}
-
 							oninput={(event) => {
 								volume = event.currentTarget.valueAsNumber;
 								if (gain) gain.gain.value = volume / 100;
@@ -482,7 +471,7 @@
 				</section>
 
 				<section aria-labelledby="look-title">
-					<h2 id="look-title"><span aria-hidden="true">02 /</span> Look</h2>
+					<h2 id="look-title"><span aria-hidden="true">02 /</span> Video</h2>
 					<label>
 						Background image
 						<input type="file" accept="image/*" onchange={loadImage} />
@@ -504,10 +493,9 @@
 
 				<section aria-labelledby="export-title">
 					<h2 id="export-title"><span aria-hidden="true">03 /</span> Export</h2>
-					<p>1080p video or WAV audio.</p>
 					<div class="actions">
 						<button class="primary" disabled={!audio || preparing || exportProgress !== null} onclick={downloadMp4}>
-							Export MP4
+							Export MP4 · 1080p
 						</button>
 						<button disabled={!audio || preparing} onclick={downloadWav}>Download WAV</button>
 						{#if exportProgress !== null}
@@ -528,7 +516,7 @@
 
 <footer class="site-footer">
 	<div class="shell footer-content">
-		<p><span class="footer-badge" aria-hidden="true">♫</span> Nightcore Creator by <a href="https://github.com/niljub">niljub</a>. Files stay on your device.</p>
+		<p><span class="footer-badge" aria-hidden="true">♫</span> Nightcore Maker by <a href="https://github.com/niljub">niljub</a></p>
 		<p>Audio by <a href="https://github.com/cutterbl/SoundTouchJS">SoundTouchJS Core</a> · <a href="https://www.mozilla.org/MPL/2.0/">MPL-2.0</a> · <a href="https://www.npmjs.com/package/@soundtouchjs/core/v/2.1.1">Source</a></p>
 	</div>
 </footer>
@@ -589,11 +577,8 @@
 	.eyebrow span { color: #ffa9de; }
 	.masthead h1 { font: italic 900 clamp(2.35rem, 6.5vw, 4.65rem)/1 'Arial Black', Arial, sans-serif; letter-spacing: -.055em; margin: .2em 0; color: #fff9ff; -webkit-text-stroke: 1px #662c9a; text-shadow: 2px 2px #632b9a, 4px 4px #271047; }
 	.masthead h1 span { color: #ffafe7; }
-	.masthead p { font-size: 12px; color: #fff; }
-	.news-strip { display: flex; gap: .8em; align-items: center; padding: 4px 9px; background: #220c45; border-block: 1px solid #fc9ee0; color: #eeceff; font: bold 12px/1.35 'Courier New', monospace; }
-	.news-strip span:first-child { color: #ffe06c; white-space: nowrap; }
 	.landing-grid { display: grid; grid-template-columns: minmax(114px, .52fr) minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 9px; padding: 10px; background: #e8def6; }
-	.notice, .kira-card, .load-bay, .steps { border: 1px solid var(--bevel); background: #f9f3ff; box-shadow: 2px 2px #c5b3e1; min-width: 0; }
+	.notice, .kira-card, .load-bay { border: 1px solid var(--bevel); background: #f9f3ff; box-shadow: 2px 2px #c5b3e1; min-width: 0; }
 	.panel-title { display: flex; justify-content: space-between; align-items: center; gap: .25em; font-size: 12px; padding: 4px 6px; }
 	.notice dl { padding: .5em; }
 	.notice dt { font: bold 11px 'Courier New', monospace; color: #654288; }
@@ -602,8 +587,6 @@
 	.microbadge { box-sizing: border-box; display: inline-flex; align-items: stretch; width: 88px; height: 31px; border: 2px ridge #ecdaff; color: white; font: bold 8px/1.02 'Courier New', monospace; }
 	.microbadge > * { display: grid; place-content: center; padding: 1px 3px; }
 	.microbadge b { flex: none; font-size: 10px; }
-	.badge-html { background: #342881; }
-	.badge-html b { background: #b6ecfb; color: #211a5c; }
 	.badge-audio { background: #36174f; }
 	.badge-audio b { background: #ec9fcd; color: #321143; font-size: 15px; }
 	.kira-stage { position: relative; display: grid; place-items: center; isolation: isolate; overflow: hidden; min-height: 335px; background: #39215f var(--stars); }
@@ -623,8 +606,6 @@
 	.browse { display: inline-block; padding: 3px 8px; background: #e4d3f3; border: 2px outset #e4caf7; color: #381e93; text-decoration: underline; }
 	#drop-hint { font-size: 10px; }
 	.load-bay > p:not(:empty) { padding: 0 7px 7px; }
-	.steps { margin: 8px 0 0; padding: 5px 8px; list-style: none; font: 12px/1.65 Tahoma, sans-serif; }
-	.steps span { color: #632778; font: bold 11px 'Courier New', monospace; }
 	.site-footer { font: 11px/1.35 Tahoma, sans-serif; }
 	.footer-content { flex-wrap: wrap; }
 	.footer-badge { font-weight: bold; color: #541d78; }
@@ -632,7 +613,6 @@
 	/* Studio: player skin with a recessed display and physical-looking controls. */
 	.studio-banner { display: flex; justify-content: space-between; align-items: center; gap: .45rem; background: var(--titlebar); padding: 4px 7px; color: #fff; }
 	.studio-heading { font-size: 17px; background: none; }
-	.studio-heading .eyebrow { display: block; letter-spacing: .06em; }
 	.studio-kira { display: flex; align-items: center; gap: .4em; white-space: nowrap; font: bold 10px 'Courier New', monospace; }
 	.studio-kira b { color: #abffc2; }
 	.studio-kira img { width: 35px; height: 32px; object-fit: cover; object-position: center top; background: #532478; border: 1px inset #ddc5fd; }
@@ -694,11 +674,9 @@
 	@media (max-width: 390px) {
 		.browser-caption, .topbar { font-size: 11px; }
 		.masthead { padding-block: 16px; }
-		.news-strip { font-size: 10px; }
 		.kira-card figcaption { gap: .1em; flex-wrap: wrap; font-size: 10px; }
 		.drop-zone strong { font-size: 12px; }
 		.drop-zone { min-height: 121px; }
-		.steps { font-size: 11px; }
 	}
 	@media (max-width: 350px) {
 		.track { order: 3; flex-basis: 100%; }
