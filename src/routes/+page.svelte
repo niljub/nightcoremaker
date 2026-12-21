@@ -396,7 +396,17 @@
 				<aside class="noticeboard" aria-label="About the site">
 					<div class="notice">
 						<h2 class="panel-title">File info</h2>
-						<dl><dt>EXPORT</dt><dd>WAV / 1080p MP4</dd><dt>IMAGE</dt><dd>Optional</dd><dt>PRIVACY</dt><dd>Files stay on your device</dd></dl>
+						<dl>
+							<dt>AUDIO INPUT</dt>
+							<dd><strong>MP3 / M4A (AAC)</strong> for compressed audio; <strong>WAV / FLAC</strong> for lossless audio. Support depends on your browser.</dd>
+							<dt>IMAGE INPUT</dt>
+							<dd><strong>PNG / JPG / WebP</strong> for an optional video background.</dd>
+							<dt>WAV EXPORT</dt>
+							<dd>Your remix as uncompressed audio. No image or visualizer.</dd>
+							<dt>MP4 EXPORT</dt>
+							<dd>1080p video with your remix, visualizer, and any background image. Requires a browser with H.264 encoding.</dd>
+						</dl>
+						<p class="file-privacy">Files stay on your device.</p>
 					</div>
 					<div class="stickers" aria-label="Site badges">
 						<span class="microbadge badge-audio"><b>♫</b><span>HEADPHONES<br />RECOMMENDED</span></span>
@@ -637,8 +647,13 @@
 		--titlebar: #582279;
 		--stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='61' height='49' viewBox='0 0 61 49'%3E%3Cpath fill='%237954a7' d='M4 8h1v1H4zm32 26h1v1h-1zm15-27h1v1h-1zM14 39h1v1h-1z'/%3E%3Cpath fill='%23be9de4' d='M21 19h1v1h-1zm29 18h1v1h-1z'/%3E%3Cpath fill='%23d1b3f4' d='M7 25h1v2h2v1H8v2H7v-2H5v-1h2z'/%3E%3C/svg%3E");
 		margin: 0;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
 		min-width: 0;
 		min-height: 100vh;
+		min-height: 100dvh;
+		padding-block: 24px;
 		background-color: #1d0f3f;
 		background-image: var(--stars);
 		color: var(--ink);
@@ -647,7 +662,8 @@
 	.browser {
 		box-sizing: border-box;
 		width: min(950px, calc(100% - 32px));
-		margin: 24px auto;
+		flex: none;
+		margin: auto;
 		background: var(--chrome);
 		border: 2px solid;
 		border-color: #fff #46325b #46325b #fff;
@@ -679,12 +695,14 @@
 	}
 	.masthead h1 { font: italic 900 clamp(2.35rem, 6.5vw, 4.65rem)/1 'Arial Black', Arial, sans-serif; letter-spacing: -.055em; margin: .2em 0; color: #fff9ff; -webkit-text-stroke: 1px #662c9a; text-shadow: 2px 2px #632b9a, 4px 4px #271047; }
 	.masthead h1 span { color: #ffafe7; }
-	.landing-grid { display: grid; grid-template-columns: minmax(114px, .52fr) minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 9px; padding: 10px; background: #e8def6; }
+	.landing-grid { display: grid; grid-template-columns: minmax(148px, .64fr) minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 9px; padding: 10px; background: #e8def6; }
 	.notice, .kira-card, .load-bay, .how-it-works { border: 1px solid var(--bevel); background: #f9f3ff; box-shadow: 2px 2px #c5b3e1; min-width: 0; }
 	.panel-title { display: flex; justify-content: space-between; align-items: center; gap: .25em; font-size: 12px; padding: 4px 6px; }
 	.notice dl { padding: .5em; }
 	.notice dt { font: bold 11px 'Courier New', monospace; color: #654288; }
-	.notice dd + dt { margin-top: .55em; }
+	.notice dd { font-size: 11px; }
+	.notice dd + dt { margin-top: .6em; }
+	.file-privacy { border-top: 1px solid #d5c4ed; padding: 4px 6px; font-size: 11px; }
 	.stickers { display: grid; justify-items: start; gap: 6px; margin-top: 12px; }
 	.microbadge { box-sizing: border-box; display: inline-flex; align-items: stretch; width: 88px; height: 31px; border: 2px ridge #ecdaff; color: white; font: bold 8px/1.02 'Courier New', monospace; }
 	.microbadge > * { display: grid; place-content: center; padding: 1px 3px; }
@@ -786,13 +804,14 @@
 		.panel section[aria-labelledby='sound-title'] { flex: 1; align-content: space-between; }
 	}
 	@media (max-width: 680px) {
-		.browser { width: calc(100% - 16px); margin: 8px auto 16px; }
+		:global(body) { padding-block: 8px; }
+		.browser { width: calc(100% - 16px); }
 		.landing-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 6px; padding: 6px; }
 		.welcome-inner { display: contents; }
 		.how-it-works { grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
 		.noticeboard { grid-column: 1 / -1; grid-row: 3; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
 		.notice { flex: 1 1 210px; }
-		.notice dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 7px; align-items: baseline; }
+		.notice dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 8px; align-items: baseline; }
 		.notice dd + dt { margin-top: 0; }
 		.stickers { display: flex; flex-wrap: wrap; margin-top: 0; }
 		.kira-stage { min-height: 0; aspect-ratio: .74; }
