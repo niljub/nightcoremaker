@@ -385,6 +385,14 @@
 						<p role="status">{preparing ? 'Preparing audio…' : ''}</p>
 						{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
 					</div>
+					<section class="how-it-works" aria-labelledby="how-title">
+						<h2 class="panel-title" id="how-title">How it works</h2>
+						<ol>
+							<li><strong>Open a track.</strong> Drop an MP3 or WAV, or choose a file.</li>
+							<li><strong>Set the sound.</strong> Adjust speed and pitch, or use <em>Classic nightcore</em> to match pitch to speed.</li>
+							<li><strong>Save it.</strong> Download WAV for audio, or add a background and export a 1080p MP4.</li>
+						</ol>
+					</section>
 				</div>
 			</div>
 		</section>
@@ -578,7 +586,7 @@
 	.masthead h1 { font: italic 900 clamp(2.35rem, 6.5vw, 4.65rem)/1 'Arial Black', Arial, sans-serif; letter-spacing: -.055em; margin: .2em 0; color: #fff9ff; -webkit-text-stroke: 1px #662c9a; text-shadow: 2px 2px #632b9a, 4px 4px #271047; }
 	.masthead h1 span { color: #ffafe7; }
 	.landing-grid { display: grid; grid-template-columns: minmax(114px, .52fr) minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 9px; padding: 10px; background: #e8def6; }
-	.notice, .kira-card, .load-bay { border: 1px solid var(--bevel); background: #f9f3ff; box-shadow: 2px 2px #c5b3e1; min-width: 0; }
+	.notice, .kira-card, .load-bay, .how-it-works { border: 1px solid var(--bevel); background: #f9f3ff; box-shadow: 2px 2px #c5b3e1; min-width: 0; }
 	.panel-title { display: flex; justify-content: space-between; align-items: center; gap: .25em; font-size: 12px; padding: 4px 6px; }
 	.notice dl { padding: .5em; }
 	.notice dt { font: bold 11px 'Courier New', monospace; color: #654288; }
@@ -605,6 +613,10 @@
 	.drop-zone strong { font-size: 15px; }
 	.browse { display: inline-block; padding: 3px 8px; background: #e4d3f3; border: 2px outset #e4caf7; color: #381e93; text-decoration: underline; }
 	#drop-hint { font-size: 10px; }
+	.how-it-works { margin-top: 9px; }
+	.how-it-works ol { margin: 0; padding: 7px 8px 8px 25px; font-size: 11px; }
+	.how-it-works li + li { margin-top: 5px; }
+	.how-it-works li::marker { color: #582279; font: bold 11px 'Courier New', monospace; }
 	.load-bay > p:not(:empty) { padding: 0 7px 7px; }
 	.site-footer { font: 11px/1.35 Tahoma, sans-serif; }
 	.footer-content { flex-wrap: wrap; }
@@ -661,7 +673,9 @@
 	@media (max-width: 680px) {
 		.browser { width: calc(100% - 16px); margin: 8px auto 16px; }
 		.landing-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 6px; padding: 6px; }
-		.noticeboard { grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+		.welcome-inner { display: contents; }
+		.how-it-works { grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
+		.noticeboard { grid-column: 1 / -1; grid-row: 3; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
 		.notice { flex: 1 1 210px; }
 		.notice dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 7px; align-items: baseline; }
 		.notice dd + dt { margin-top: 0; }
