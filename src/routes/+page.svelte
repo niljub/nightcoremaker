@@ -408,9 +408,6 @@
 						</dl>
 						<p class="file-privacy">Files stay on your device.</p>
 					</div>
-					<div class="stickers" aria-label="Site badges">
-						<span class="microbadge badge-audio"><b>♫</b><span>HEADPHONES<br />RECOMMENDED</span></span>
-					</div>
 				</aside>
 				<figure class="kira-card">
 					<div class="kira-stage">
@@ -447,9 +444,10 @@
 					<section class="how-it-works" aria-labelledby="how-title">
 						<h2 class="panel-title" id="how-title">How it works</h2>
 						<ol>
-							<li><strong>Open a track.</strong> Drop an MP3 or WAV, or choose a file.</li>
-							<li><strong>Set the sound.</strong> Adjust speed and pitch, or use <em>Classic nightcore</em> to match pitch to speed.</li>
-							<li><strong>Save it.</strong> Download WAV for audio, or add a background and export a 1080p MP4.</li>
+							<li><strong>Open a track.</strong> Drop or browse for an audio file. To swap tracks later, use <em>Change song</em> in Sources.</li>
+							<li><strong>Tune the sound.</strong> Set speed and pitch separately, or use <em>Classic nightcore</em> to match pitch to speed.</li>
+							<li><strong>Style the video.</strong> Add an optional image and edit the artist and title in Sources. Pick the visualizer, corner icon, and image pulse below the preview.</li>
+							<li><strong>Preview and export.</strong> Scrub or skip 5 seconds to check the mix. Download WAV for audio or export a 1080p MP4 for video.</li>
 						</ol>
 					</section>
 				</div>
@@ -703,12 +701,6 @@
 	.notice dd { font-size: 11px; }
 	.notice dd + dt { margin-top: .6em; }
 	.file-privacy { border-top: 1px solid #d5c4ed; padding: 4px 6px; font-size: 11px; }
-	.stickers { display: grid; justify-items: start; gap: 6px; margin-top: 12px; }
-	.microbadge { box-sizing: border-box; display: inline-flex; align-items: stretch; width: 88px; height: 31px; border: 2px ridge #ecdaff; color: white; font: bold 8px/1.02 'Courier New', monospace; }
-	.microbadge > * { display: grid; place-content: center; padding: 1px 3px; }
-	.microbadge b { flex: none; font-size: 10px; }
-	.badge-audio { background: #36174f; }
-	.badge-audio b { background: #ec9fcd; color: #321143; font-size: 15px; }
 	.kira-stage { position: relative; display: grid; place-items: center; isolation: isolate; overflow: hidden; min-height: 335px; background: #39215f var(--stars); }
 	.kira-orbit { position: absolute; z-index: -1; width: 81%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #f6dbff; background: #cabbef url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23efd2ed' d='M50 50 0 0h100z'/%3E%3Cpath fill='%23a7d9de' d='M50 50 100 0v100z'/%3E%3Cpath fill='%23f8d4a9' d='M50 50 100 100H0z'/%3E%3Ccircle cx='50' cy='50' r='46' fill='none' stroke='%23ffffff' stroke-width='.35'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='%23ffffff' stroke-width='.35'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%2339215f' stroke='%23ffffff' stroke-width='.7'/%3E%3C/svg%3E") center / cover; box-shadow: 0 0 0 4px #604582; }
 	.kira-stage img { display: block; position: relative; width: min(69%, 244px); height: auto; filter: drop-shadow(4px 3px 0 #361b66); }
@@ -813,7 +805,6 @@
 		.notice { flex: 1 1 210px; }
 		.notice dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 8px; align-items: baseline; }
 		.notice dd + dt { margin-top: 0; }
-		.stickers { display: flex; flex-wrap: wrap; margin-top: 0; }
 		.kira-stage { min-height: 0; aspect-ratio: .74; }
 		.kira-stage img { width: 88%; }
 		.kira-orbit { width: 92%; }
