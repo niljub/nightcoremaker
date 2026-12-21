@@ -26,6 +26,8 @@
 	let studioOpen = $state(false);
 	let dragging = $state(false);
 	let audioInput;
+	let imageInput;
+	let imageName = $state('');
 	let dropButton = $state();
 	let studioHeading = $state();
 
@@ -216,7 +218,9 @@
 	}
 
 	async function loadImage(event) {
-		const file = event.currentTarget.files[0];
+		const input = event.currentTarget;
+		const file = input.files[0];
+		input.value = '';
 		if (!file) return;
 		const request = ++imageRequest;
 		const url = URL.createObjectURL(file);
@@ -229,6 +233,7 @@
 			if (request === imageRequest) {
 				image?.close();
 				image = bitmap;
+				imageName = file.name;
 			} else {
 				bitmap.close();
 			}
@@ -408,17 +413,47 @@
 						{playing ? 'Pause' : 'Play'}
 					</button>
 					<div class="track">
-						<p class="track-name" title={fileStem}>{fileStem}</p>
 						<p role="status">{preparing ? 'Preparing audio…' : audio ? 'Track ready' : 'Choose another audio file'}</p>
 					</div>
-					<button class="change" onclick={() => audioInput.click()}>Change song</button>
 				</div>
+				<label class="preview-option">
+					Visualizer style
+					<select bind:value={style}>
+						<option value="bars">Bars</option>
+						<option value="circle">Circle</option>
+						<option value="waveform">Waveform</option>
+					</select>
+				</label>
 				{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
 			</section>
 
 			<aside class="card panel" aria-label="Studio controls">
+				<section aria-labelledby="sources-title">
+					<h2 id="sources-title"><span aria-hidden="true">01 /</span> Sources</h2>
+					<div class="source-field">
+						<strong>Audio source</strong>
+						<div class="source-row">
+							<span class="source-name track-name" title={fileStem}>{fileStem || 'No audio selected'}</span>
+							<button class="change" onclick={() => audioInput.click()}>Change song</button>
+						</div>
+					</div>
+					<div class="source-field">
+						<strong>Background image</strong>
+						<input type="file" accept="image/*" bind:this={imageInput} onchange={loadImage} hidden />
+						<div class="source-row">
+							<span class="source-name" title={imageName}>{imageName || 'No image selected'}</span>
+							<button class="change" onclick={() => imageInput.click()}>{imageName ? 'Change image' : 'Choose image'}</button>
+						</div>
+					</div>
+					{#if imageError}<p class="error" role="alert">{imageError}</p>{/if}
+					<div class="captions">
+						<label>Artist <input type="text" bind:value={artist} /></label>
+						<label>Title <input type="text" bind:value={title} /></label>
+					</div>
+				</section>
+
 				<section aria-labelledby="sound-title">
-					<h2 id="sound-title"><span aria-hidden="true">01 /</span> Sound</h2>
+					<h2 id="sound-title"><span aria-hidden="true">02 /</span> Sound</h2>
 					<div class="slider">
 						<div><label for="speed">Speed</label> <output for="speed">{rate.toFixed(2)}×</output></div>
 						<input
@@ -467,27 +502,6 @@
 								if (gain) gain.gain.value = volume / 100;
 							}}
 						/>
-					</div>
-				</section>
-
-				<section aria-labelledby="look-title">
-					<h2 id="look-title"><span aria-hidden="true">02 /</span> Video</h2>
-					<label>
-						Background image
-						<input type="file" accept="image/*" onchange={loadImage} />
-					</label>
-					{#if imageError}<p class="error" role="alert">{imageError}</p>{/if}
-					<label>
-						Visualizer style
-						<select bind:value={style}>
-							<option value="bars">Bars</option>
-							<option value="circle">Circle</option>
-							<option value="waveform">Waveform</option>
-						</select>
-					</label>
-					<div class="captions">
-						<label>Artist <input type="text" bind:value={artist} /></label>
-						<label>Title <input type="text" bind:value={title} /></label>
 					</div>
 				</section>
 
@@ -612,16 +626,21 @@
 	.studio-heading { font-size: 17px; background: none; }
 	.studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(225px, .62fr); gap: 8px; align-items: start; padding: 7px; background: #b6a8cb; }
 	.card { min-width: 0; border: 2px outset #cfbfe2; background: #ddd2eb; }
-	.preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 4px; }
-	.preview-heading, .panel h2 { font-size: 13px; padding: 3px 5px; }
+	.preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 4px; }
+	.preview-heading, .panel h2 { box-sizing: border-box; display: flex; align-items: center; min-height: 28px; font-size: 13px; line-height: 1.2; padding: 3px 5px; }
+	.preview-heading h2 { font: inherit; }
 	.preview-heading, .transport, .slider > div { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 	.badge { color: #fff; font: 12px 'Courier New', monospace; white-space: nowrap; }
 	canvas { box-sizing: border-box; display: block; border: 3px inset #987fae; width: 100%; height: auto; background: #190f29; }
 	.transport { min-width: 0; background: #a898be; padding: 4px; }
 	.transport > button { flex: none; }
 	.track { flex: 1; min-width: 0; padding: 2px 5px; background: #21182c; border: 2px inset #9581a7; color: #bdfac6; font: 11px/1.3 'Courier New', monospace; }
-	.track-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold; }
-	.panel section { display: grid; gap: 5px; padding: 4px 5px 7px; }
+
+	.preview-option { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px; align-items: center; padding: 2px 4px; }
+	.source-field { display: grid; min-width: 0; gap: 2px; }
+	.source-row { display: grid; grid-template-columns: minmax(0, 1fr) 8.15rem; align-items: stretch; gap: 5px; }
+	.source-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-content: center; padding: 3px 5px; border: 2px inset #dfd0ec; background: #fbf8ff; font: 11px/1.3 'Courier New', monospace; }
+	.panel section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 4px 4px 7px; }
 	.panel section + section { border-top: 2px ridge #f0e2fd; }
 	.panel label:has(input:not([type='range']), select, progress) { display: grid; min-width: 0; gap: 2px; }
 	.captions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
@@ -673,9 +692,5 @@
 		.masthead { padding-block: 16px; }
 		.drop-zone strong { font-size: 12px; }
 		.drop-zone { min-height: 121px; }
-	}
-	@media (max-width: 350px) {
-		.track { order: 3; flex-basis: 100%; }
-		.transport { flex-wrap: wrap; }
 	}
 </style>
