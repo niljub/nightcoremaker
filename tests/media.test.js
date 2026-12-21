@@ -138,7 +138,11 @@ test('frames are repeatable and react to bass without mixing opposing channels t
 	assert.equal(Math.max(...quiet.bands), 0);
 	assert.equal(bass.progress, 0.75);
 	assert.ok(bass.zoom > 1);
-	const still = renderFrame(buffer, 0.75, { ...settings, imagePulse: false });
+	const still = renderFrame(buffer, 0.75, { ...settings, pulseIntensity: 0 });
+	const low = renderFrame(buffer, 0.75, { ...settings, pulseIntensity: 0.015 });
+	const high = renderFrame(buffer, 0.75, { ...settings, pulseIntensity: 0.07 });
+	assert.ok(still.zoom < low.zoom && low.zoom < bass.zoom && bass.zoom < high.zoom);
+	assert.ok(Math.abs((high.zoom - 1) - 2 * (bass.zoom - 1)) < 1e-12);
 	assert.equal(still.zoom, 1);
 	assert.deepEqual(still.bands, bass.bands);
 	assert.deepEqual(still.waveform, bass.waveform);

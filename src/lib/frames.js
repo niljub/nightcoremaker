@@ -87,6 +87,8 @@ function analyzeFrame(buffer, time) {
 	return { bands, waveform, bass: Math.min(1, Math.sqrt(bass) * 12 / FFT_SIZE) };
 }
 
+export const DEFAULT_PULSE_INTENSITY = 0.035;
+
 export function renderFrame(buffer, time, settings) {
 	const clampedTime = Math.max(0, Math.min(time, buffer?.duration ?? 0));
 	const { bands, waveform, bass } = analyzeFrame(buffer, clampedTime);
@@ -94,7 +96,7 @@ export function renderFrame(buffer, time, settings) {
 		...settings,
 		bands,
 		waveform,
-		zoom: settings.imagePulse === false ? 1 : 1 + 0.035 * bass,
+		zoom: 1 + (settings.pulseIntensity ?? DEFAULT_PULSE_INTENSITY) * bass,
 		progress: buffer ? clampedTime / buffer.duration : 0
 	};
 }
