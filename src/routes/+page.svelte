@@ -1,5 +1,7 @@
 <script>
 	import { onMount, tick } from 'svelte';
+	import { base } from '$app/paths';
+	const kiraArt = base + '/kira-01.svg';
 	import { encodeWav, renderAudio } from '$lib/audio.js';
 	import { paintFrame, renderFrame } from '$lib/frames.js';
 
@@ -322,30 +324,10 @@
 
 <svelte:window ondragover={dragAudio} ondrop={dropAudio} />
 
-{#snippet mascot(size)}
-	<svg width={size} height={size} viewBox="0 0 128 128" aria-hidden="true" fill="none">
-		<circle cx="64" cy="64" r="61" fill="#281e35" stroke="#483652" stroke-width="2" />
-		<path d="M22 36v12m-6-6h12m75 34v10m-5-5h10" stroke="#e6aacb" stroke-width="2" stroke-linecap="round" />
-		<circle cx="102" cy="32" r="2" fill="#c6a9ec" />
-		<path d="M35 104c3-13 12-19 29-19s26 6 29 19c-15 18-43 18-58 0Z" fill="#9d77c1" stroke="#1b1325" stroke-width="3" />
-		<path d="M51 88v5l13 9 13-9v-5" fill="#e2a2c6" stroke="#1b1325" stroke-width="3" stroke-linejoin="round" />
-		<path d="M34 59c0-22 12-39 30-39 21 0 33 16 33 43 0 16 1 24 6 31-9 5-24 2-31-5H53c-7 7-21 10-29 5 5-7 10-20 10-35Z" fill="#ae80ca" stroke="#1b1325" stroke-width="3" stroke-linejoin="round" />
-		<path d="M40 57c0-15 10-25 24-25 15 0 25 10 25 25v10c0 15-12 25-25 25S40 82 40 67Z" fill="#ffe1df" stroke="#1b1325" stroke-width="3" />
-		<path d="M36 60c0-22 12-34 28-34 17 0 29 13 29 35-11-3-21-9-26-19-6 10-17 17-31 18Z" fill="#c897db" stroke="#1b1325" stroke-width="3" stroke-linejoin="round" />
-		<path d="m48 48 9-6m25 6 4 5" stroke="#f4b9db" stroke-width="2.5" stroke-linecap="round" />
-		<path d="M34 58v-7a30 30 0 0 1 60 0v7" stroke="#1b1325" stroke-width="9" stroke-linecap="round" />
-		<path d="M34 58v-7a30 30 0 0 1 60 0v7" stroke="#f2a6ca" stroke-width="4" stroke-linecap="round" />
-		<rect x="29" y="55" width="13" height="23" rx="6.5" fill="#e9a1cc" stroke="#1b1325" stroke-width="3" />
-		<rect x="87" y="55" width="13" height="23" rx="6.5" fill="#e9a1cc" stroke="#1b1325" stroke-width="3" />
-		<path d="M52 62v6m24-6v6m-15 8c2 2 4 2 6 0" stroke="#39213d" stroke-width="3" stroke-linecap="round" />
-		<path d="M47 73h4m26 0h4" stroke="#ed9fb5" stroke-width="3" stroke-linecap="round" />
-	</svg>
-{/snippet}
-
 <header class="site-header">
 	<div class="shell topbar">
 		<div class="brand"><span class="brand-mark" aria-hidden="true">♫</span> NIGHTCORE<span class="brand-slash">//</span>CREATOR</div>
-		<span class="network"><span aria-hidden="true">●</span> LOCAL AUDIO CLUB</span>
+		<span class="network"><span aria-hidden="true">●</span> KIRA’S AFTER HOURS</span>
 		<a class="github" href="https://github.com/niljub/nightcoremaker">
 			<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 				<path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.57.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.15 1.72 1.15 1 1.72 2.64 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.5-.29-5.12-1.25-5.12-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.77 10.77 0 0 1 5.65 0c2.15-1.46 3.1-1.15 3.1-1.15.62 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z" />
@@ -360,45 +342,56 @@
 	{#if !studioOpen}
 		<section class="welcome" aria-labelledby="welcome-title">
 			<div class="window-bar"><span>♫ &nbsp; NIGHTCORE CREATOR.EXE</span><span class="window-lights" aria-hidden="true">_ ▫ ×</span></div>
-			<div class="welcome-inner">
-				<div class="welcome-copy">
-					<p class="eyebrow"><span aria-hidden="true">✦</span> THE NIGHT SHIFT / VOL. 01</p>
+			<div class="landing-grid">
+				<div class="welcome-inner">
+					<p class="eyebrow"><span aria-hidden="true">✦</span> KIRA’S AFTER HOURS / VOL. 01</p>
 					<h1 id="welcome-title">Make it<br /><span>nightcore.</span></h1>
-					<p>Speed it up. Pitch it up. Give your track its own video.</p>
+					<p class="intro">Bring a song. Turn up the speed and pitch. Leave with a remix and its own video.</p>
+					<div class="load-bay">
+						<button
+							class={['drop-zone', { dragging }]}
+							bind:this={dropButton}
+							aria-label="Choose an audio file or drop a song here"
+							aria-describedby="drop-hint"
+							onclick={() => audioInput.click()}
+							ondragleave={() => (dragging = false)}
+						>
+							<span class="drop-icon" aria-hidden="true">
+								<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />
+								</svg>
+							</span>
+							<strong>Drop a song here</strong>
+							<span class="browse">Browse files <span aria-hidden="true">»</span></span>
+							<span id="drop-hint">MP3, WAV or other supported audio</span>
+						</button>
+						<p role="status">{preparing ? 'Preparing audio…' : ''}</p>
+						{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
+					</div>
+					<ol class="steps" aria-label="How it works">
+						<li><span>01</span> Pick a song</li>
+						<li><span>02</span> Tune the mix</li>
+						<li><span>03</span> Export</li>
+					</ol>
 				</div>
-				<div class="disc-art" aria-hidden="true">
-					<span class="spark spark-one">✦</span>
-					<span class="spark spark-two">✧</span>
-					<span class="spark spark-three">✦</span>
-					<div class="disc">{@render mascot(146)}</div>
-					<span class="disc-label">TRANCE ★ EDITION</span>
-				</div>
+				<figure class="kira-card">
+					<div class="kira-index" aria-hidden="true"><span>SELECT 01</span><span>◆ ◆ ◆</span></div>
+					<div class="kira-stage">
+						<span class="kira-orbit" aria-hidden="true"></span>
+						<span class="spark spark-one" aria-hidden="true">✦</span>
+						<span class="spark spark-two" aria-hidden="true">✧</span>
+						<img src={kiraArt} alt="Kira, a purple-haired DJ in silver headphones, holding an iridescent CD" width="580" height="860" fetchpriority="high" />
+					</div>
+					<figcaption><span class="kira-name">KIRA<span>_</span></span><span class="kira-role">RESIDENT DJ</span></figcaption>
+				</figure>
 			</div>
-			<div class="load-bay">
-				<button
-					class={['drop-zone', { dragging }]}
-					bind:this={dropButton}
-					aria-label="Choose an audio file or drop a song here"
-					aria-describedby="drop-hint"
-					onclick={() => audioInput.click()}
-					ondragleave={() => (dragging = false)}
-				>
-					<span class="drop-icon" aria-hidden="true">
-						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-							<path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />
-						</svg>
-					</span>
-					<strong>Drop a song here</strong>
-					<span class="browse">Browse files <span aria-hidden="true">»</span></span>
-					<span id="drop-hint">MP3, WAV or other supported audio</span>
-				</button>
-				<p role="status">{preparing ? 'Preparing audio…' : ''}</p>
-				{#if audioError}<p class="error" role="alert">{audioError}</p>{/if}
-			</div>
-			<div class="status-strip"><span><span aria-hidden="true">●</span> NO UPLOADS</span><span>WAV / MP4 EXPORT</span></div>
+			<div class="status-strip"><span><span aria-hidden="true">●</span> FILES STAY ON DEVICE</span><span>WAV / MP4 EXPORT</span></div>
 		</section>
 	{:else}
-		<h1 class="studio-heading" bind:this={studioHeading} tabindex="-1"><span class="eyebrow">TRACK EDITOR / 01</span> Your studio</h1>
+		<div class="studio-banner">
+			<h1 class="studio-heading" bind:this={studioHeading} tabindex="-1"><span class="eyebrow">KIRA’S AFTER HOURS / TRACK EDITOR</span> Your studio</h1>
+			<div class="studio-kira" aria-hidden="true"><span>DJ KIRA <b>●</b></span><img src={kiraArt} alt="" width="580" height="860" /></div>
+		</div>
 		<div class="studio">
 			<section class="preview card" aria-labelledby="preview-title">
 				<div class="preview-heading">
@@ -526,7 +519,7 @@
 
 <footer class="site-footer">
 	<div class="shell footer-content">
-		<p><span class="footer-badge" aria-hidden="true">Y2K FM</span> Nightcore Creator by <a href="https://github.com/niljub">niljub</a>. Files stay on your device.</p>
+		<p><span class="footer-badge" aria-hidden="true">AFTER HOURS</span> Nightcore Creator by <a href="https://github.com/niljub">niljub</a>. Files stay on your device.</p>
 		<p>Audio by <a href="https://github.com/cutterbl/SoundTouchJS">SoundTouchJS Core</a> · <a href="https://www.mozilla.org/MPL/2.0/">MPL-2.0</a> · <a href="https://www.npmjs.com/package/@soundtouchjs/core/v/2.1.1">Source</a></p>
 	</div>
 </footer>
@@ -950,7 +943,7 @@
 	.site-header, .site-footer { background: #100d25; }
 	.site-header { box-shadow: 0 2px #33244e, 0 4px #0e0b22; }
 	.topbar { min-height: 3.5rem; }
-	.brand, .network, .window-bar, .status-strip, .disc-label, .eyebrow, .footer-badge {
+	.brand, .network, .window-bar, .status-strip, .eyebrow, .footer-badge {
 		font-family: var(--mono);
 		letter-spacing: 0.06em;
 	}
@@ -1023,33 +1016,9 @@
 		text-shadow: 0.045em 0.045em #4b3b87;
 	}
 	.welcome h1 span { color: var(--pink); text-shadow: 0.045em 0.045em #753e8b; }
-	.welcome-copy > p:last-child { max-width: 30rem; font-size: clamp(0.85rem, 2.4vw, 1.05rem); }
-	.disc-art { position: relative; display: grid; justify-items: center; gap: 0.8rem; }
-	.disc {
-		display: grid;
-		place-items: center;
-		width: min(100%, 16rem);
-		aspect-ratio: 1;
-		border-radius: 50%;
-		border: 1px solid #f6c6ff;
-		background:
-			repeating-radial-gradient(circle, transparent 0 6px, #2b155a70 7px 8px),
-			conic-gradient(from 25deg, #534284, #eac5fa, #7261ab, #a4fff3, #62478e, #f8aeed, #534284);
-		box-shadow: 0 0 0 5px #140b2e, 0 0 0 6px #ad8bc7, 0 0 2rem #e8aaf548;
-	}
-	.disc svg { width: 65%; height: auto; filter: drop-shadow(0 0 4px #1c1334); }
-	.disc-label {
-		padding: 0.18rem 0.45rem;
-		background: #2f1e57;
-		border: 1px solid #9a7bbb;
-		color: #f9d1ff;
-		font-size: 0.72rem;
-		white-space: nowrap;
-	}
 	.spark { position: absolute; color: #fee1ff; text-shadow: 0 0 0.6em #dba3ff; }
 	.spark-one { top: -0.35em; right: 3%; font-size: 2rem; }
 	.spark-two { bottom: 1.15em; left: 3%; font-size: 1.45rem; color: var(--ice); }
-	.spark-three { top: 26%; left: -1%; font-size: 1rem; }
 	.load-bay { border-top: 1px solid var(--border); padding: 1rem clamp(1rem, 4vw, 2.1rem); }
 	.load-bay > p:not(:empty) { margin-top: 0.6rem; }
 	.drop-zone {
@@ -1122,7 +1091,6 @@
 		.network { display: none; }
 		.welcome-inner { grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 27%); gap: 0.55rem; }
 		.welcome h1 { font-size: clamp(1.85rem, 8.6vw, 3.1rem); }
-		.disc-label { display: none; }
 		.spark-one { font-size: 1.3rem; }
 		.spark-two { bottom: -0.55rem; font-size: 1.1rem; }
 		.transport { flex-wrap: wrap; }
@@ -1136,4 +1104,158 @@
 		.github { padding-inline: 0.45rem; }
 		.welcome h1 { font-size: 1.7rem; }
 	}
+	/* Kira's fan-site front page and the companion player skin. */
+	.landing-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.63fr);
+		background:
+			repeating-linear-gradient(0deg, #19153355 0 1px, transparent 1px 5px),
+			radial-gradient(ellipse at 82% 50%, #513679 0%, transparent 58%),
+			linear-gradient(115deg, #181536, #241a49 62%, #181334);
+	}
+	.welcome-inner {
+		display: block;
+		padding: clamp(1.05rem, 4vw, 2.85rem);
+		background: transparent;
+	}
+	.welcome h1 { font-size: clamp(2.5rem, 6.05vw, 5.2rem); }
+	.intro { max-width: 24rem; font-size: 0.95rem; }
+	.load-bay {
+		border: 0;
+		padding: 0;
+		margin-top: clamp(0.9rem, 3vw, 1.65rem);
+	}
+	.drop-zone { border-radius: 0; min-height: 7rem; }
+	.steps {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem 0.9rem;
+		padding: 0;
+		margin: 0.8rem 0 0;
+		list-style: none;
+		color: var(--muted);
+		font: 0.7rem/1.35 var(--mono);
+	}
+	.steps li { white-space: nowrap; }
+	.steps span { color: var(--ice); }
+	.kira-card {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		margin: clamp(0.7rem, 2.5vw, 1.5rem);
+		margin-inline-start: 0;
+		overflow: hidden;
+		border: 1px solid #9a7cb9;
+		background: #211632;
+		box-shadow: 3px 3px #100b22, inset 0 0 0 1px #171126;
+	}
+	.kira-index, .kira-card figcaption {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.3rem;
+		padding: 0.35rem 0.6rem;
+		font-family: var(--mono);
+		letter-spacing: 0.08em;
+	}
+	.kira-index {
+		background: #211435;
+		border-bottom: 1px solid #8665a8;
+		color: #ecd4f9;
+		font-size: 0.65rem;
+	}
+	.kira-index span:last-child { color: var(--pink); }
+	.kira-stage {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		flex: 1;
+		place-items: center;
+		min-height: 0;
+		aspect-ratio: 0.91;
+		background:
+			repeating-linear-gradient(0deg, transparent 0 7px, #d5b3fa16 8px 9px),
+			repeating-linear-gradient(90deg, transparent 0 7px, #d5b3fa11 8px 9px),
+			radial-gradient(circle at 54% 37%, #8f52a3, #37225a 59%, #23163a 82%);
+	}
+	.kira-orbit {
+		position: absolute;
+		z-index: -1;
+		width: 77%;
+		aspect-ratio: 1;
+		border: 1px solid #e8c1f5a8;
+		border-radius: 50%;
+		background:
+			repeating-radial-gradient(circle, transparent 0 7px, #32145175 8px 9px),
+			conic-gradient(from 25deg, #544082, #eac5fa, #7261ab, #a4fff3, #62478e, #f8aeed, #544082);
+		box-shadow: 0 0 0 6px #160d2b88, 0 0 0 7px #b489c59e;
+	}
+	.kira-stage img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		filter: drop-shadow(0 3px 2px #0e0716bf);
+	}
+	.kira-stage .spark { z-index: 1; pointer-events: none; }
+	.kira-stage .spark-one { top: 7%; right: 7%; }
+	.kira-stage .spark-two { bottom: 12%; left: 7%; }
+	.kira-card figcaption { background: #271f47; border-top: 1px solid #9a7cb9; }
+	.kira-name { font-size: 1.2rem; font-weight: 900; color: #fff0ff; }
+	.kira-name span, .studio-kira b { color: var(--ice); }
+	.kira-role { color: var(--pink); font-size: 0.65rem; }
+	.studio-banner {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.95rem;
+	}
+	.studio-heading { margin: 0; }
+	.studio-kira {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding-left: 0.55rem;
+		border: 1px solid #9573b9;
+		background: #251942;
+		white-space: nowrap;
+		font: 700 0.65rem var(--mono);
+		color: var(--pink);
+	}
+	.studio-kira img { width: 3.2rem; height: 2.75rem; object-fit: cover; object-position: center top; background: #513677; }
+
+	@media (max-width: 44rem) {
+		.landing-grid { grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.65fr); align-items: start; }
+		.welcome h1 { font-size: clamp(1.75rem, 6.6vw, 3rem); }
+		.kira-stage { aspect-ratio: 0.74; }
+		.kira-index { font-size: 0.6rem; padding: 0.3rem; }
+		.kira-card figcaption { display: grid; padding: 0.25rem 0.35rem; gap: 0.05rem; }
+		.kira-name { font-size: 0.9rem; }
+		.kira-role { font-size: 0.55rem; }
+	}
+	@media (max-width: 31rem) {
+		.landing-grid {
+			grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 0.58fr);
+			gap: 0.35rem 0.5rem;
+			padding: 0.85rem;
+			align-items: start;
+		}
+		.welcome-inner { display: contents; }
+		.welcome-inner > .eyebrow { grid-area: 1 / 1; align-self: end; }
+		.welcome h1 { grid-area: 2 / 1; margin: 0; align-self: center; }
+		.intro { grid-area: 3 / 1; font-size: 0.83rem; }
+		.kira-card { grid-area: 1 / 2 / 4; margin: 0; align-self: center; }
+		.kira-stage { aspect-ratio: 0.85; }
+		.kira-index span:last-child { display: none; }
+		.load-bay { grid-area: 4 / 1 / 5 / -1; margin-top: 0.5rem; }
+		.steps { grid-area: 5 / 1 / 6 / -1; gap: 0.3rem 0.6rem; margin-top: 0.25rem; }
+		.status-strip { font-size: 0.55rem; }
+		.studio-kira > span { display: none; }
+	}
+	@media (max-width: 22rem) {
+		.welcome h1 { font-size: 1.62rem; }
+	}
+
 </style>
