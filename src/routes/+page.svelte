@@ -460,7 +460,13 @@
 		<div class="studio">
 			<section class="preview card" aria-labelledby="preview-title">
 				<div class="preview-heading">
-					<h2 id="preview-title"><span aria-hidden="true">▣</span> Video preview</h2>
+					<h2 id="preview-title">
+						<svg class="preview-icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+							<path d="M1 2h12v10H1z" fill="none" stroke="currentColor" />
+							<path d="m5 4 5 3-5 3z" fill="currentColor" />
+						</svg>
+						<span>Video preview</span>
+					</h2>
 					<span class="badge">16:9</span>
 				</div>
 				<canvas bind:this={canvas} width="1280" height="720" aria-label="16:9 video preview">
@@ -731,9 +737,11 @@
 	.card { min-width: 0; border: 2px outset #cfbfe2; background: #ddd2eb; }
 	.preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 4px; }
 	.preview-heading, .panel h2 { box-sizing: border-box; display: flex; align-items: center; min-height: 28px; font-size: 13px; line-height: 1.2; padding: 3px 5px; }
-	.preview-heading h2 { font: inherit; }
+	.preview-heading h2 { display: flex; align-items: center; gap: 6px; min-width: 0; font: inherit; line-height: 16px; }
+	.preview-icon { display: block; flex: none; }
+	.panel h2 { column-gap: .35em; }
 	.preview-heading, .slider > div { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-	.badge { color: #fff; font: 12px 'Courier New', monospace; white-space: nowrap; }
+	.badge { color: #fff; font: 12px/16px 'Courier New', monospace; white-space: nowrap; }
 	canvas { box-sizing: border-box; display: block; border: 3px inset #987fae; width: 100%; height: auto; background: #190f29; }
 	.player-controls { box-sizing: border-box; border: 2px inset #987fae; background: #1d112e; color: #fff; padding: 0 7px 5px; }
 	.player-actions { display: flex; align-items: center; gap: 4px; }
